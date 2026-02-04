@@ -234,7 +234,7 @@ const Projects = ({ repos, loading, error }) => {
               return (
                 <div
                   key={repo.id}
-                  className="group bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 overflow-hidden hover:border-gray-300 dark:hover:border-slate-600 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 will-change-transform"
+                  className="group bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 overflow-hidden hover:border-gray-300 dark:hover:border-slate-600 hover:shadow-xl transition-all duration-300 hover:-translate-y-2 will-change-transform"
                 >
                   {/* Enhanced thumbnail with manual screenshot priority */}
                   <div className="relative h-36 sm:h-48 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-slate-700 dark:to-slate-600 overflow-hidden">
@@ -308,7 +308,7 @@ const Projects = ({ repos, loading, error }) => {
                     </div>
 
                     {/* Action buttons - responsive layout */}
-                    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 sm:gap-0">
+                    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 sm:gap-0 min-h-[44px]">
                       {/* Mobile: Stack vertically, Desktop: Side by side */}
                       <div className="flex flex-col items-start order-2 sm:order-1">
                         <button

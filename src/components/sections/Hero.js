@@ -4,6 +4,10 @@ import { gsap } from 'gsap';
 
 const Hero = () => {
   useEffect(() => {
+    // Check for reduced motion preference
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
     const masterTimeline = gsap.timeline();
 
     // Function to create the drawing animation for an icon
@@ -76,7 +80,7 @@ const Hero = () => {
               href="https://twitter.com/notforgrind"
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative w-16 h-16 bg-gray-800 dark:bg-slate-700 rounded-xl flex items-center justify-center text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:shadow-lg"
+              className="group relative w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-gray-800 dark:bg-slate-700 rounded-xl flex items-center justify-center text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:shadow-lg"
               aria-label="Follow on Twitter/X"
             >
               <svg
@@ -105,7 +109,7 @@ const Hero = () => {
               href="https://linkedin.com/in/sree-naga-illuri"
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative w-16 h-16 bg-gray-800 dark:bg-slate-700 rounded-xl flex items-center justify-center text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:shadow-lg"
+              className="group relative w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-gray-800 dark:bg-slate-700 rounded-xl flex items-center justify-center text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:shadow-lg"
               aria-label="Connect on LinkedIn"
             >
               <svg
@@ -134,7 +138,7 @@ const Hero = () => {
               href="https://github.com/rohithIlluri"
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative w-16 h-16 bg-gray-800 dark:bg-slate-700 rounded-xl flex items-center justify-center text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:shadow-lg"
+              className="group relative w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-gray-800 dark:bg-slate-700 rounded-xl flex items-center justify-center text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:shadow-lg"
               aria-label="View GitHub profile"
             >
               <svg
@@ -155,8 +159,8 @@ const Hero = () => {
                   strokeDashoffset="2000"
                   style={{ filter: 'drop-shadow(0 0 2px rgba(255, 255, 255, 0.6))' }}
                 />
-                <circle className="eyes" cx="6.3" cy="6.3" r="1" fill="#ffffff" style={{ opacity: 0 }} />
-                <circle className="eyes" cx="9.7" cy="6.3" r="1" fill="#ffffff" style={{ opacity: 0 }} />
+                <circle className="eyes" cx="6.3" cy="6.3" r="1" fill="#ffffff" style={{ opacity: 0 }} aria-hidden="true" />
+                <circle className="eyes" cx="9.7" cy="6.3" r="1" fill="#ffffff" style={{ opacity: 0 }} aria-hidden="true" />
               </svg>
             </a>
 
@@ -165,7 +169,7 @@ const Hero = () => {
               href="https://discord.com/users/tars9791"
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative w-16 h-16 bg-gray-800 dark:bg-slate-700 rounded-xl flex items-center justify-center text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:shadow-lg"
+              className="group relative w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-gray-800 dark:bg-slate-700 rounded-xl flex items-center justify-center text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:shadow-lg"
               aria-label="Join Discord server"
             >
               <svg
@@ -186,15 +190,15 @@ const Hero = () => {
                   strokeDashoffset="2000"
                   style={{ filter: 'drop-shadow(0 0 2px rgba(255, 255, 255, 0.6))' }}
                 />
-                <circle className="discord-eyes" cx="8.5" cy="12.5" r="1.5" fill="#000000" style={{ opacity: 0 }} />
-                <circle className="discord-eyes" cx="15.5" cy="12.5" r="1.5" fill="#000000" style={{ opacity: 0 }} />
+                <circle className="discord-eyes" cx="8.5" cy="12.5" r="1.5" fill="#000000" style={{ opacity: 0 }} aria-hidden="true" />
+                <circle className="discord-eyes" cx="15.5" cy="12.5" r="1.5" fill="#000000" style={{ opacity: 0 }} aria-hidden="true" />
               </svg>
             </a>
 
             {/* Email */}
             <a
               href="mailto:rohith.illuri@gmail.com"
-              className="group relative w-16 h-16 bg-gray-800 dark:bg-slate-700 rounded-xl flex items-center justify-center text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:shadow-lg"
+              className="group relative w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-gray-800 dark:bg-slate-700 rounded-xl flex items-center justify-center text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:shadow-lg"
               aria-label="Send email"
             >
               <svg
