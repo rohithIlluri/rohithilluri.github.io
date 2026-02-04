@@ -1,6 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense, useMemo, useCallback } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import ErrorBoundary from './components/ui/ErrorBoundary';
+import CursorBlob from './components/ui/CursorBlob';
 
 // Lazy load components for better performance with prefetch
 const Hero = lazy(() => import("./components/sections/Hero"));
@@ -63,6 +64,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-900 transition-colors duration-300">
+      <CursorBlob />
       <main className="py-6 xl:py-8 relative pb-12 sm:pb-16 lg:pb-8 xl:pb-12" role="main">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <Suspense fallback={<div className="h-16" />}> 
