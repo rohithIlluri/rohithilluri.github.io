@@ -1,0 +1,20 @@
+/* TEAM */
+  Developer: Rohith Illuri
+  Contact:   rohith.illuri [at] gmail.com
+  GitHub:    https://github.com/rohithIlluri
+  LinkedIn:  https://linkedin.com/in/rohithilluri
+  From:     /dev/null → the open web
+
+/* THANKS */
+  The old masters, for the paintings.
+  Wikimedia Commons, for hosting them.
+  Tone.js, for the orchestra.
+  AC/DC, for the volume.
+  Tarantino, for the cuts.
+
+/* SITE */
+  Last update: 2026/12
+  Language:    English
+  Standards:   HTML5, CSS3, ES2015+
+  Components:  no frameworks were harmed
+  Software:    hand-wrought in a text editor

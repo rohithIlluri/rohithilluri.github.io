@@ -1,0 +1,23 @@
+# ai.txt — AI crawler & agent policy for rohithilluri.github.io
+# Companion to robots.txt for AI-era bots. Advisory, not enforced in code.
+# Spec draft: https://site.spawning.ai/ai-txt (emerging community convention)
+
+User-Agent: *
+Allow: /
+Attribution: Rohith Illuri
+Attribution-URL: https://rohithilluri.github.io/
+Canonical: https://rohithilluri.github.io/
+Brief: /llms.txt
+
+# Permissions
+Training: allow
+Indexing: allow
+Summarization: allow
+Quoting: allow-with-attribution
+Image-training: allow
+Impersonation: deny
+Fabrication-of-quotes: deny
+Claim-of-affiliation: deny
+
+# Contact for AI/agent questions
+Contact: https://github.com/rohithIlluri

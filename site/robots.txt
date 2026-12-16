@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
 
+# AI/LLM crawlers — brief, policy, and companion humans file
+# llms.txt: site brief for language models (see /llms.txt)
+# ai.txt:   crawler & training policy (see /ai.txt)
+
 Sitemap: https://rohithilluri.github.io/sitemap.xml

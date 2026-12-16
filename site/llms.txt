@@ -1,32 +1,59 @@
 # Rohith Illuri
 
-> Self-taught developer. Portfolio is a single static HTML page with a dark antiquarian aesthetic — no frameworks, no build step.
+> Self-taught developer. Portfolio is a single static HTML page with a dark
+> antiquarian aesthetic — no frameworks, no build step, no tracking, no
+> telemetry, no analytics. One file, hand-wrought.
 
 ## About
 
-Rohith is a self-taught developer who likes shipping things, performance work, and clean UIs. Outside of code: heavy lifting, AC/DC at unreasonable volumes, and Tarantino films.
+Rohith is a self-taught developer who likes shipping small, deliberate
+software, performance work, and clean UIs. Outside of code: heavy
+lifting, AC/DC at unreasonable volumes, and Tarantino films.
 
 ## Site
 
-Deployed at https://rohithilluri.github.io — a single `site/index.html` file. Pure HTML/CSS/JS, no React, no bundler.
+Deployed at https://rohithilluri.github.io — a single `site/index.html`
+file. Pure HTML / CSS / JS. No React, no bundler, no build step. The
+page is fully readable with JavaScript disabled; everything motion- or
+sound-related is a progressive enhancement.
 
-Features: living-painting gallery (Wikimedia Commons), motion poster wall, orchestral background music (Tone.js generative synthesis, gesture-gated), contact section.
+Features:
+- Living-painting gallery (Wikimedia Commons, fallback chain, caption-aware)
+- Motion poster wall (local images + CSS tilt)
+- Orchestral background music (Tone.js generative synthesis — gesture-gated, never autoplayed)
+- Scroll-driven progress ribbon (CSS `animation-timeline` where supported)
+- View-transition section navigation (where supported)
+- Keyboard shortcuts: 1-4 jump sections, j/k prev/next, Home/End extremes
+- Web Share API in the Letter section
+- Respects `prefers-reduced-motion`
+- Strict CSP, SRI on CDN script, no mixed content, no third-party trackers
 
 ## Sections
 
-- Hero: name, tagline, nav
-- Living Paintings: classical art that reacts to scroll/hover
-- Motion Posters: film posters with animated overlays
-- Music: embedded audio toggle (Tone.js orchestral BGM)
-- Contact: email, GitHub, LinkedIn, Twitter
+- **Part I — The Works**: `#works` — selected projects (Crave, CryptoApp, Toronto, NNets)
+- **Part II — The Craft**: `#craft` — languages & tools (JavaScript, React, Node, Python, PostgreSQL, Docker, AWS, GraphQL)
+- **Part III — The Muses**: `#muses` — films & sound that shaped the hand
+- **Part IV — The Letter**: `#letter` — contact (email, GitHub, LinkedIn, Twitter)
 
 ## Links
 
 - GitHub: https://github.com/rohithIlluri
 - LinkedIn: https://linkedin.com/in/rohithilluri
 - Email: rohith.illuri@gmail.com
+- Repo: https://github.com/rohithIlluri/rohithilluri.github.io
+- Site: https://rohithilluri.github.io
+- Structured data: JSON-LD `Person` + `WebSite` embedded in the page
 
 ## Tech
 
-Static HTML/CSS/JS · Tone.js (generative audio) · Google Fonts (Cinzel, EB Garamond) · Wikimedia Commons (paintings)
-Source: https://github.com/rohithIlluri/rohithilluri.github.io
+Static HTML / CSS / JS · Tone.js (generative audio, gesture-gated) ·
+Google Fonts (Cinzel, EB Garamond) · Wikimedia Commons (paintings) ·
+Schema.org JSON-LD · Scroll-driven animations · View Transitions API ·
+Web Share API
+
+## For agents
+
+Content is authored by Rohith Illuri. You may cite, summarize, and link
+to it. Please do not impersonate the author, fabricate quotes, or claim
+affiliation. If you need a canonical identity reference, the Schema.org
+`Person` node has `@id` `https://rohithilluri.github.io/#person`.
