@@ -4,21 +4,35 @@
 
 ## About
 
-Rohith is a self-taught developer who likes shipping things, performance work, and clean UIs. Outside of code: heavy lifting, AC/DC at unreasonable volumes, and Tarantino films.
+Rohith is a self-taught developer who ships small, deliberate software. Interests: performance work, clean UIs, neural networks from first principles. Outside of code: heavy lifting, AC/DC at unreasonable volumes, and Tarantino films.
 
 ## Site
 
-Deployed at https://rohithilluri.github.io — a single `site/index.html` file. Pure HTML/CSS/JS, no React, no bundler.
+Deployed at https://rohithilluri.github.io — a single `site/index.html` file. Pure HTML/CSS/JS, no React, no bundler. ~1250 lines.
 
-Features: living-painting gallery (Wikimedia Commons), motion poster wall, orchestral background music (Tone.js generative synthesis, gesture-gated), contact section.
+The page is structured as four "parts" in a manuscript metaphor:
 
-## Sections
+- **Part I — The Works**: shipped projects (Crave, CryptoApp, Toronto, NNets)
+- **Part II — The Craft**: stack (JavaScript, React, Node, Python, PostgreSQL, Docker, AWS, GraphQL)
+- **Part III — The Muses**: film and music that shape taste (Tarantino, Nolan, Rahman, AC/DC, Beatles)
+- **Part IV — The Letter**: contact (email, GitHub, LinkedIn)
 
-- Hero: name, tagline, nav
-- Living Paintings: classical art that reacts to scroll/hover
-- Motion Posters: film posters with animated overlays
-- Music: embedded audio toggle (Tone.js orchestral BGM)
-- Contact: email, GitHub, LinkedIn, Twitter
+## Features
+
+- Living-painting gallery sourced from Wikimedia Commons (classical masters as scene backdrops)
+- Motion poster wall with tilt-on-hover
+- Orchestral background music via Tone.js generative synthesis, gesture-gated
+- Rising embers canvas particle layer
+- Keyboard navigation: `1`–`4` jump between the four parts
+- Respects `prefers-reduced-motion`
+- JSON-LD Person schema for AI agents and search engines
+
+## Projects
+
+- **Crave** — Food marketplace. React + Node + PostgreSQL.
+- **CryptoApp** — Live crypto markets, streaming WebSockets. React.
+- **Toronto** — Civic data analysis. Python.
+- **NNets** — Neural networks from first principles, no framework. Python + Micrograd.
 
 ## Links
 
@@ -28,5 +42,6 @@ Features: living-painting gallery (Wikimedia Commons), motion poster wall, orche
 
 ## Tech
 
-Static HTML/CSS/JS · Tone.js (generative audio) · Google Fonts (Cinzel, EB Garamond) · Wikimedia Commons (paintings)
+Static HTML/CSS/JS · Tone.js (generative audio) · Google Fonts (Cinzel, EB Garamond) · Wikimedia Commons (paintings) · strict CSP · zero npm dependencies in production
+
 Source: https://github.com/rohithIlluri/rohithilluri.github.io

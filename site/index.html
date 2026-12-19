@@ -6,8 +6,44 @@
 <title>Rohith Illuri — Portfolio</title>
 <meta name="description" content="Self-taught developer. Deeds, not words." />
 <meta name="theme-color" content="#0c0a07" />
+<meta name="color-scheme" content="dark" />
+<meta name="author" content="Rohith Illuri" />
+<meta name="keywords" content="Rohith Illuri, portfolio, self-taught developer, JavaScript, React, Node, Python, PostgreSQL, AWS, neural networks" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://rohithilluri.github.io/" />
+<meta property="og:site_name" content="Rohith Illuri" />
 <meta property="og:title" content="Rohith Illuri — Portfolio" />
 <meta property="og:description" content="Self-taught developer. Deeds, not words." />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Rohith Illuri — Portfolio" />
+<meta name="twitter:description" content="Self-taught developer. Deeds, not words." />
+<!-- Machine‑readable identity (AI agents, search, LLMs) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Rohith Illuri",
+  "url": "https://rohithilluri.github.io/",
+  "jobTitle": "Software Developer",
+  "description": "Self-taught developer building small, deliberate software. Four parts: The Works, The Craft, The Muses, The Letter.",
+  "knowsAbout": ["JavaScript","React","Node.js","Python","PostgreSQL","Docker","AWS","GraphQL","Neural Networks","Web Performance"],
+  "sameAs": [
+    "https://github.com/rohithIlluri",
+    "https://linkedin.com/in/rohithilluri"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Rohith Illuri — Portfolio",
+  "url": "https://rohithilluri.github.io/",
+  "inLanguage": "en",
+  "author": { "@type": "Person", "name": "Rohith Illuri" }
+}
+</script>
 <!-- Security headers (meta equivalents — framing/MIME headers set at CDN layer) -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://commons.wikimedia.org https://upload.wikimedia.org; worker-src blob:; connect-src 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -674,11 +710,11 @@
   <span>SOUND · <span class="state">OFF</span></span>
 </button>
 
-<nav class="frieze" aria-label="Sections">
-  <a href="#works">I · The Works</a>
-  <a href="#craft">II · The Craft</a>
-  <a href="#muses">III · The Muses</a>
-  <a href="#letter">IV · The Letter</a>
+<nav class="frieze" aria-label="Sections (press 1–4 to jump)">
+  <a href="#works"  title="Press 1">I · The Works</a>
+  <a href="#craft"  title="Press 2">II · The Craft</a>
+  <a href="#muses"  title="Press 3">III · The Muses</a>
+  <a href="#letter" title="Press 4">IV · The Letter</a>
 </nav>
 
 <!-- ============ TITLE ============ -->
@@ -1230,6 +1266,23 @@
       if (!ready) return;
       if (document.hidden) Tone.getTransport().pause();
       else if (on) Tone.getTransport().start();
+    });
+  })();
+
+  /* ---------- keyboard shortcuts: 1-4 jump to parts, g toggles the gilt thread ----- */
+  (function keymap() {
+    var map = { '1': 'works', '2': 'craft', '3': 'muses', '4': 'letter' };
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var t = e.target;
+      if (t && (t.matches && t.matches('input, textarea, [contenteditable]'))) return;
+      var id = map[e.key];
+      if (!id) return;
+      var sec = document.getElementById(id);
+      if (sec) {
+        sec.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        e.preventDefault();
+      }
     });
   })();
 
