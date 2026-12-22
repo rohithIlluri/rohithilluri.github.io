@@ -15,10 +15,17 @@ Features: living-painting gallery (Wikimedia Commons), motion poster wall, orche
 ## Sections
 
 - Hero: name, tagline, nav
-- Living Paintings: classical art that reacts to scroll/hover
-- Motion Posters: film posters with animated overlays
-- Music: embedded audio toggle (Tone.js orchestral BGM)
-- Contact: email, GitHub, LinkedIn, Twitter
+- Part I · The Works: shipped projects
+- Part II · The Craft: stack and tools
+- Part III · The Muses: films and sound that shaped the work
+- Part IV · The Letter: contact
+
+## Projects
+
+- Crave — food marketplace (React, Node, PostgreSQL)
+- CryptoApp — live markets, streaming prices and charts (React, WebSocket)
+- Toronto — city read through civic data (Python)
+- NNets — neural networks from first principles, no framework (Python, Micrograd)
 
 ## Links
 
