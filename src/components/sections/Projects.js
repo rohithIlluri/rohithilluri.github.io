@@ -1,7 +1,10 @@
-import React, { memo, useState, useEffect } from 'react';
+import React, { memo, useState, useEffect, useRef, useCallback } from 'react';
 import { COMPONENT_STYLES } from '../../constants/theme';
 import { PROJECT_REPOS, CUSTOM_PROJECTS } from '../../constants/projects';
 import { fetchLiveRepoData, getRelativeTime } from '../../utils/github';
+import { usePretextMeasure, useContainerWidth } from '../../hooks/usePretext';
+import { gsap } from 'gsap';
+import FlowingText from '../ui/FlowingText';
 import {
   SiJavascript,
   SiTypescript,
@@ -20,6 +23,48 @@ import {
 } from 'react-icons/si';
 import { FaJava, FaGithub } from 'react-icons/fa';
 import { GITHUB_USERNAME } from '../../constants/github';
+
+// Expandable description with pretext-measured height
+const ExpandableDescription = ({ text, font = '14px Inter', lineHeight = 22, maxLines = 3 }) => {
+  const ref = useRef(null);
+  const contentRef = useRef(null);
+  const width = useContainerWidth(ref);
+  const { height: fullHeight, lineCount } = usePretextMeasure(text, font, width, lineHeight);
+  const [expanded, setExpanded] = useState(false);
+  const canExpand = lineCount > maxLines;
+  const clampedHeight = maxLines * lineHeight;
+
+  const toggle = useCallback(() => {
+    if (!contentRef.current || !canExpand) return;
+    const target = expanded ? clampedHeight : fullHeight;
+    gsap.to(contentRef.current, {
+      maxHeight: target,
+      duration: 0.3,
+      ease: 'power2.inOut',
+    });
+    setExpanded(!expanded);
+  }, [expanded, canExpand, clampedHeight, fullHeight]);
+
+  return (
+    <div ref={ref} className="mb-2 sm:mb-4">
+      <div
+        ref={contentRef}
+        className="text-gray-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed overflow-hidden"
+        style={{ maxHeight: canExpand ? clampedHeight : 'none' }}
+      >
+        {text}
+      </div>
+      {canExpand && (
+        <button
+          onClick={toggle}
+          className="text-xs text-blue-500 dark:text-blue-400 hover:underline mt-1 focus:outline-none"
+        >
+          {expanded ? 'show less' : 'show more'}
+        </button>
+      )}
+    </div>
+  );
+};
 
 // ========================================
 // PROJECTS COMPONENT
@@ -187,9 +232,9 @@ const Projects = ({ repos, loading, error }) => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0 mb-4 sm:mb-8">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2">Featured Projects</h2>
-          <p className="text-sm sm:text-lg text-gray-600 dark:text-slate-400 max-w-2xl leading-tight sm:leading-normal">
+          <FlowingText className="text-sm sm:text-lg text-gray-600 dark:text-slate-400 max-w-2xl" font="15px Inter, sans-serif" lineHeight={24}>
             Here are some of my recent projects showcasing different technologies and approaches to problem-solving.
-          </p>
+          </FlowingText>
         </div>
         
         {/* Refresh button - responsive positioning */}
@@ -234,7 +279,7 @@ const Projects = ({ repos, loading, error }) => {
               return (
                 <div
                   key={repo.id}
-                  className="group bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 overflow-hidden hover:border-gray-300 dark:hover:border-slate-600 hover:shadow-xl transition-all duration-300 hover:-translate-y-2 will-change-transform"
+                  className="group rounded-2xl border border-gray-100 dark:border-slate-800 overflow-hidden hover:border-gray-300 dark:hover:border-slate-600 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 will-change-transform"
                 >
                   {/* Enhanced thumbnail with manual screenshot priority */}
                   <div className="relative h-36 sm:h-48 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-slate-700 dark:to-slate-600 overflow-hidden">
@@ -294,9 +339,7 @@ const Projects = ({ repos, loading, error }) => {
                       </h3>
                     </div>
                     
-                    <p className="text-gray-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3 mb-2 sm:mb-4">
-                      {repoInfo.description}
-                    </p>
+                    <ExpandableDescription text={repoInfo.description} />
                     
                     <div className="h-5 sm:h-6 flex items-center text-xs text-gray-500 dark:text-slate-400 mb-2 sm:mb-4">
                       <span className="flex items-center">

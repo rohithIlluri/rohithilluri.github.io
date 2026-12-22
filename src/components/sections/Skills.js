@@ -21,12 +21,12 @@ import { FaJava } from 'react-icons/fa';
 // Memoized Skill Item Component
 const SkillItem = memo(({ skill, index, getSkillIcon }) => (
   <div
-    className="group/skill bg-gray-100 dark:bg-slate-700 p-4 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 cursor-pointer hover:scale-105 hover:-translate-y-1 transition-all duration-300"
+    className="group/skill p-4 rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-slate-700 cursor-pointer hover:scale-105 hover:-translate-y-1 transition-all duration-300"
   >
     <div className="mb-3 group-hover/skill:scale-125 group-hover/skill:rotate-12 transition-all duration-300">
       {getSkillIcon(skill)}
     </div>
-    <span className="text-sm font-medium text-black/80 dark:text-slate-300 group-hover/skill:text-black dark:group-hover/skill:text-white group-hover/skill:font-bold transition-all duration-300">
+    <span className="text-sm font-medium text-black/60 dark:text-slate-400 group-hover/skill:text-black dark:group-hover/skill:text-white transition-all duration-300">
       {skill}
     </span>
   </div>

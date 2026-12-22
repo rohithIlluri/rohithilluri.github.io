@@ -2,6 +2,9 @@ import React, { useState, useEffect, lazy, Suspense, useMemo, useCallback } from
 import { Routes, Route } from 'react-router-dom';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import CursorBlob from './components/ui/CursorBlob';
+import { CursorProvider } from './contexts/CursorContext';
+import { DragonProvider } from './contexts/DragonContext';
+import AnimatedDragon from './components/ui/AnimatedDragon';
 
 // Lazy load components for better performance with prefetch
 const Hero = lazy(() => import("./components/sections/Hero"));
@@ -63,8 +66,11 @@ function App() {
   }), [repos, loading, error]);
 
   return (
+    <CursorProvider>
+    <DragonProvider>
     <div className="min-h-screen bg-white dark:bg-slate-900 transition-colors duration-300">
       <CursorBlob />
+      <AnimatedDragon />
       <main className="py-6 xl:py-8 relative pb-12 sm:pb-16 lg:pb-8 xl:pb-12" role="main">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <Suspense fallback={<div className="h-16" />}> 
@@ -113,6 +119,8 @@ function App() {
         <Footer />
       </Suspense>
     </div>
+    </DragonProvider>
+    </CursorProvider>
   );
 }
 

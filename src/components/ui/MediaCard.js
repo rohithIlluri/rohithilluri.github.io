@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import FlowingText from './FlowingText';
 
 const MediaCard = ({
   image,
@@ -13,7 +14,7 @@ const MediaCard = ({
   return (
     <div
       onClick={onClick}
-      className="flex items-center space-x-6 p-8 bg-gray-100 dark:bg-slate-700 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-all cursor-pointer group min-h-[140px]"
+      className="flex items-center space-x-6 p-6 rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-slate-700 transition-all cursor-pointer group min-h-[120px]"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && onClick?.()}
@@ -33,7 +34,13 @@ const MediaCard = ({
       )}
       <div className="flex-1 min-w-0">
         <h3 className="font-bold text-black dark:text-white text-xl mb-2 truncate">{title}</h3>
-        <p className="text-gray-600 dark:text-slate-400 text-lg leading-relaxed line-clamp-2">{description}</p>
+        <FlowingText
+          className="text-gray-600 dark:text-slate-400"
+          font="16px Inter, sans-serif"
+          lineHeight={24}
+        >
+          {description}
+        </FlowingText>
       </div>
     </div>
   );

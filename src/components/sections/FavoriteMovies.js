@@ -3,6 +3,7 @@ import { COMPONENT_STYLES } from '../../constants/theme';
 import { FAVORITE_MOVIES } from '../../constants/tmdb';
 import { fetchMovieData, getMoviePosterUrl } from '../../utils/tmdb';
 import MediaCard from '../ui/MediaCard';
+import FlowingText from '../ui/FlowingText';
 
 const FavoriteMovies = () => {
   const [moviesData, setMoviesData] = useState({});
@@ -26,9 +27,9 @@ const FavoriteMovies = () => {
     <section id="favorite-movies" className={COMPONENT_STYLES.section.base} aria-label="Favorite Movies section">
       <div className={COMPONENT_STYLES.section.container}>
         <h2 className={COMPONENT_STYLES.section.heading}>Favorite Movies</h2>
-        <p className="text-black/70 dark:text-slate-400 text-sm mb-6">
+        <FlowingText className="text-black/70 dark:text-slate-400 text-sm mb-6" font="13px Inter, sans-serif" lineHeight={20}>
           Movies beyond the mainstream.
-        </p>
+        </FlowingText>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {FAVORITE_MOVIES.map((movie) => {
             const movieData = moviesData[movie.id];
