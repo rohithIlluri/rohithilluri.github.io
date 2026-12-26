@@ -1,6 +1,7 @@
 import { Field } from './field.js';
 import { Sound } from './sound.js';
 import { mountNet } from './net.js';
+import { mountCrave, mountMarket, mountTerminal, mountMusic } from './demos.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
@@ -17,6 +18,7 @@ const WORLDS = {
   crypto: { glow: 0.7, form: 'candles', ink: ink(0.6, 0.5, '#ff4f42', '#1c7a60', '#4dffa6'), pose: pose([0.42, 0, 0.98], [0, 0.42, 0.5], 0.2, -0.5) },
   registry: { glow: 0.3, form: 'cube', ink: ink(0, 0.75, '#0a1266', '#ffffff', '#ffe14d'), pose: pose([0.46, 0, 0.8], [0, 0.44, 0.42], 0.5, 0.6, { spin: 0.22, floor: -1.75 }) },
   nnets: { glow: 0, form: 'net', ink: ink(0, 0.7, '#aab4c1', '#0c0e12', '#ff1f57'), pose: pose([0.43, 0, 0.88], [0, 0.54, 0.44], 0.12, -0.35, { sway: 0.5 }) },
+  more: { glow: 0, form: 'blocks', ink: ink(0, 0.75, '#2b0d00', '#fff1df', '#7a1500'), pose: pose([0.52, -0.08, 0.82], [0, 0.36, 0.52], 0.5, 0.6, { spin: 0.12, floor: -1.05 }) },
   craft: { glow: 0, form: 'barbell', ink: ink(0, 0.75, '#2a0614', '#8a1238', '#ee2f12'), pose: pose([0.42, 0.02, 0.88], [0, 0.45, 0.48], 0.1, -0.42, { floor: -1.15 }) },
   muses: { glow: 0, form: 'katana', ink: ink(0, 0.72, '#0a0a0a', '#b3001b', '#ffffff'), pose: null },
   contact: { glow: 0.55, form: 'text', ink: ink(0.6, 0.5, '#ff7a1f', '#ffd9a0', '#ffffff'), pose: pose([0, 0.36, 1.0], [0, 0.32, 0.45], 0, 0, { sway: 0.12 }) },
@@ -26,6 +28,8 @@ const MUSES = {
   briefcase: pose([0.5, -0.05, 0.78], [0, 0.45, 0.46], 0.3, -0.45, { floor: -1.15 }),
   hole: pose([0.52, 0.05, 0.56], [0, 0.5, 0.4], 0.15, 0, { rz: -0.2, sway: 0 }),
   ripple: pose([0.52, 0, 0.72], [0, 0.5, 0.42], 0.75, 0),
+  bat: pose([0.5, 0.02, 0.8], [0, 0.5, 0.44], 0.1, 0.1, { sway: 0.45 }),
+  mic: pose([0.5, 0, 0.95], [0, 0.5, 0.46], 0.1, 0.3, { rz: -0.5 }),
   bolt: pose([0.5, 0, 1.05], [0, 0.5, 0.5], 0, 0.3, { sway: 0.5, rz: -0.08 }),
   crossing: pose([0.48, 0.02, 0.76], [0, 0.48, 0.46], 0.28, -0.35, { floor: -1.05 }),
 };
@@ -51,11 +55,11 @@ function stretchName(dt, px, py) {
 }
 
 /* ---- layout ---- */
-const sections = $$('.world').map((el) => ({ el, h2: $('h2:not(.sr)', el), world: WORLDS[el.dataset.world], key: el.dataset.world }));
+const sections = $$('.world').map((el) => ({ el, h2: $('h2:not(.sr)', el), stage: $('.stage', el), world: WORLDS[el.dataset.world], key: el.dataset.world }));
 let vh = innerHeight;
 function measure() {
   vh = innerHeight;
-  for (const s of sections) { s.top = s.el.offsetTop; s.height = s.el.offsetHeight; const c = getComputedStyle(s.el); s.inkCss = c.getPropertyValue('--ink'); s.ground = rgb(c.getPropertyValue('--ground').trim()); }
+  for (const s of sections) { s.top = s.el.offsetTop; s.height = s.el.offsetHeight; s.hold = s.stage ? s.stage.offsetHeight : s.height; const c = getComputedStyle(s.el); s.inkCss = c.getPropertyValue('--ink'); s.groundCss = c.getPropertyValue('--ground'); s.ground = rgb(c.getPropertyValue('--ground').trim()); }
   boxes = glyphs.map((g) => { const r = g.getBoundingClientRect(); return r.left + r.width / 2; });
   boxes.y = glyphs[0].getBoundingClientRect().top + scrollY + glyphs[0].offsetHeight / 2;
 }
@@ -85,10 +89,11 @@ museButtons.forEach((b) => {
 });
 
 const side = (s, form = s.world.form) => ({ form, pose: s.key === 'muses' ? MUSES[form] : s.world.pose, ink: s.world.ink, glow: s.world.glow, traced: s.world.traced, ground: s.ground });
-const look = (s, form) => (s.key === 'muses' ? side(s, form) : side(s));
+/* once the demo scrolls in, the form rides up and away with its panel */
+const look = (s, form, y) => ({ ...(s.key === 'muses' ? side(s, form) : side(s)), lift: s.stage ? Math.max(0, Math.min(vh * 1.6, y + vh - s.top - s.hold)) / vh : 0 });
 const mouse = { x: innerWidth / 2, y: innerHeight };
 const sound = new Sound();
-let last = performance.now(), barInk = '', level = 0, lastY = scrollY, sway = 0, flow = { pair: '', mix: 1 };
+let last = performance.now(), barGround = '', barInk = '', level = 0, lastY = scrollY, sway = 0, flow = { pair: '', mix: 1 };
 
 function loop(now) {
   const dt = Math.max(0.001, (now - last) / 1000); last = now;
@@ -113,10 +118,13 @@ function loop(now) {
   flow.mix += (goal - flow.mix) * (alone || calm ? 1 : 1 - Math.exp(-dt * 11));
   const speed = Math.min(1, Math.abs(y - lastY) / dt / 2600); lastY = y;
   sway += (speed - sway) * (1 - Math.exp(-dt * (speed > sway ? 9 : 2.4)));
-  field?.frame(dt, look(sections[up], alone ? muse.from : muse.to), look(sections[down], muse.to), flow.mix, alone ? 1e5 : edge, level, calm ? 0 : sway * 0.05);
+  field?.frame(dt, look(sections[up], alone ? muse.from : muse.to, y), look(sections[down], muse.to, y), flow.mix, alone ? 1e5 : edge, level, calm ? 0 : sway * 0.05);
 
   const under = sections.find((s) => y + 30 < s.top + s.height) || here;
   if (under.inkCss !== barInk) root.style.setProperty('--bar', (barInk = under.inkCss));
+  /* over a demo the bar gets the section's colour behind it, so text never runs through text */
+  const solid = under.stage && y > under.top + under.hold - 10 ? under.groundCss : 'transparent';
+  if (solid !== barGround) root.style.setProperty('--bar-ground', (barGround = solid));
 
   if (!calm) for (const s of sections) {
     if (!s.h2 || s.top > y + vh || s.top + s.height < y) continue;
@@ -145,7 +153,7 @@ addEventListener('pointerup', letGo);
 addEventListener('pointercancel', letGo);
 root.addEventListener('pointerleave', () => field?.release());
 addEventListener('pointerdown', (e) => {
-  if (!field || e.button || e.target.closest('a, button, input, dialog, .lab')) return;
+  if (!field || e.button || e.target.closest('a, button, input, dialog, .lab, .show')) return;
   field.burst(e.clientX, e.clientY);
   if (e.target.matches('.world')) { grab = { id: e.pointerId, x: e.clientX, y: e.clientY }; root.classList.add('grabbing'); }
 });
@@ -153,6 +161,12 @@ $('main').addEventListener('mousedown', (e) => e.target.matches('.world') && e.p
 
 /* ---- live network ---- */
 mountNet($('.lab'));
+
+/* ---- the other projects ---- */
+mountCrave($('#crave-demo'));
+mountMarket($('#cryptoapp-demo'), (c) => field?.recast('candles', c));
+mountTerminal($('#registry-demo'));
+mountMusic($('#listen'));
 
 /* ---- sound ---- */
 const soundButton = $('#sound');
@@ -174,9 +188,10 @@ const menu = $('#menu'), find = $('#find'), list = $('ul', menu), opener = $('#o
 const jump = (id) => () => $('#' + id).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 const open = (url) => () => window.open(url, '_blank', 'noopener');
 const ACTIONS = [
-  ['Start', jump('top')], ['Crave', jump('crave')], ['Cryptoapp', jump('cryptoapp')], ['Agent registry', jump('agent-registry')],
-  ['Nnets, the live network', jump('nnets')], ['Tools', jump('craft')], ['Films and music', jump('muses')], ['Contact', jump('contact')],
-  ['Toggle sound', toggleSound], ['Open GitHub', open('https://github.com/rohithIlluri')], ['Open LinkedIn', open('https://linkedin.com/in/rohithilluri')],
+  ['Start', jump('top')], ['Crave', jump('crave')], ['Crave, browse the food', jump('crave-demo')], ['Cryptoapp', jump('cryptoapp')], ['Cryptoapp, live prices', jump('cryptoapp-demo')],
+  ['Agent registry', jump('agent-registry')], ['Agent registry, terminal', jump('registry-demo')], ['Nnets, the live network', jump('nnets')], ['More projects', jump('more-list')],
+  ['Tools', jump('craft')], ['Lifting numbers', jump('numbers')], ['Films and bands', jump('muses')], ['Play my music', jump('listen')], ['Contact', jump('contact')],
+  ['Toggle sound', toggleSound], ['Open GitHub', open('https://github.com/rohithIlluri')], ['Open LinkedIn', open('https://linkedin.com/in/sree-naga-illuri')],
 ];
 let at = 0;
 const items = () => $$('button', list);

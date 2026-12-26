@@ -15,6 +15,8 @@ npm ci && npm test
 | `site/js/forge.js` | Worker that builds those forms off the main thread |
 | `site/js/main.js` | Scenes, scroll, type, menu. Edit `WORLDS` and `MUSES` to restage |
 | `site/js/net.js` | The neural network that trains in the page |
+| `site/js/demos.js` | Crave browser, live market, registry terminal, music player |
+| `site/js/data.js` | Crave's demo listings and the agent-registry catalogue |
 | `site/js/sound.js` | Generative soundtrack in plain WebAudio |
 
 To add a project: add a `<section class="world" data-world="x">`, its two colours in `style.css`, a form in `shapes.js` and a line in `WORLDS`.

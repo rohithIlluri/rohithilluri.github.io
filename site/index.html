@@ -4,9 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Rohith Illuri — Portfolio</title>
-<meta name="description" content="Self-taught developer. One hundred thirty thousand particles, reshaped into the things I have built." />
+<meta name="description" content="Self-taught developer. My projects running right on the page, the tools I use, and the music and films behind them." />
 <meta name="theme-color" content="#08080b" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.coingecko.com; frame-src https://open.spotify.com https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <link rel="canonical" href="https://rohithilluri.github.io/" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -39,36 +39,80 @@
     <div class="panel">
       <h1><span class="sr">Rohith Illuri</span><span class="name" aria-hidden="true">Rohith Illuri</span></h1>
       <div class="lede">
-        <p>Self-taught developer. I build things and let them do the talking.</p>
+        <p>Self-taught developer, into physics and space. The things I have built are on this page, and you can use them here.</p>
         <p class="hint">Push it, press it, drag to turn it.</p>
       </div>
     </div>
   </section>
 
   <section id="crave" class="world" data-world="crave">
+    <div class="stage">
     <div class="panel">
       <h2>Crave</h2>
       <p>A marketplace for home cooking. Neighbours list what they made, you find a plate nearby, and you sort out the details in chat.</p>
       <p class="stack">Next.js, TypeScript, Firebase</p>
-      <a class="go" href="https://github.com/rohithIlluri/Crave" target="_blank" rel="noopener">Read the code</a>
+      <div class="row"><a class="go" href="#crave-demo">Try it here</a>
+      <a class="more" href="https://github.com/rohithIlluri/Crave" target="_blank" rel="noopener">Read the code</a></div>
+    </div>
+    </div>
+    <div class="show" id="crave-demo">
+      <h3>What’s cooking nearby</h3>
+      <p class="about">These are the demo listings that ship with the app. Tap a plate.</p>
+      <div class="js-only">
+        <div class="filters"><div class="tabs" role="group" aria-label="Category"></div><input type="text" aria-label="Search plates" placeholder="Search plates" autocomplete="off" /></div>
+        <p class="count" role="status"></p>
+        <div class="dishes"></div>
+      </div>
+      <ul class="points"><li>Search by category and by distance from you</li><li>List a plate with photos, price and pickup times</li><li>Chat with the cook inside the app</li></ul>
     </div>
   </section>
 
   <section id="cryptoapp" class="world" data-world="crypto">
+    <div class="stage">
     <div class="panel">
       <h2>Cryptoapp</h2>
       <p>A market dashboard: current prices, history charts over several timeframes, dominance, and the day’s news in one place.</p>
       <p class="stack">React, Recharts, CoinGecko</p>
-      <a class="go" href="https://github.com/rohithIlluri/cryptoapp" target="_blank" rel="noopener">Read the code</a>
+      <div class="row"><a class="go" href="#cryptoapp-demo">Try it here</a>
+      <a class="more" href="https://github.com/rohithIlluri/cryptoapp" target="_blank" rel="noopener">Read the code</a></div>
+    </div>
+    </div>
+    <div class="show" id="cryptoapp-demo">
+      <h3>The market right now</h3>
+      <p class="about">Pick a coin. The candles above are redrawn from its last seven days.</p>
+      <div class="market js-only">
+        <p class="status" role="status"></p><button type="button" class="retry" hidden>Try again</button>
+        <div class="live" hidden>
+          <div class="coins"></div>
+          <div class="chart">
+            <div class="quote"></div>
+            <svg role="img" aria-label="Price history of the selected coin"></svg>
+            <div class="tabs" role="group" aria-label="Range"><button type="button" data-days="1" aria-pressed="false">24 hours</button><button type="button" data-days="7" aria-pressed="true">7 days</button></div>
+          </div>
+        </div>
+        <div class="fallback" hidden><img src="img/cryptoapp.webp" alt="Cryptoapp overview with market totals, top gainers and losers, and news" loading="lazy" width="1200" height="669" /></div>
+      </div>
     </div>
   </section>
 
   <section id="agent-registry" class="world" data-world="registry">
+    <div class="stage">
     <div class="panel">
       <h2>Agent registry</h2>
       <p>One command to find and install MCP servers, skills and plugins for both Claude Code and Codex. It shows you what it will touch before it writes a file.</p>
       <p class="stack">Go, command line</p>
-      <a class="go" href="https://github.com/rohithIlluri/agent-registry" target="_blank" rel="noopener">Read the code</a>
+      <div class="row"><a class="go" href="#registry-demo">Try it here</a>
+      <a class="more" href="https://github.com/rohithIlluri/agent-registry" target="_blank" rel="noopener">Read the code</a></div>
+    </div>
+    </div>
+    <div class="show" id="registry-demo">
+      <h3>Search the real catalogue</h3>
+      <p class="about">This is the published index with the same search rules as the command line tool. Installs here are pretend.</p>
+      <div class="term js-only">
+        <div class="screen" role="log" aria-label="Terminal output" tabindex="0"></div>
+        <form><label for="agr">$</label><input id="agr" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="agr search git" enterkeyhint="go" /><button type="submit">Run</button></form>
+        <div class="tries"><button type="button" data-run="agr search sql">agr search sql</button><button type="button" data-run="agr search --agent codex --type mcp-server">MCP servers for Codex</button><button type="button" data-run="agr install code-review">agr install code-review</button><button type="button" data-run="help">help</button></div>
+      </div>
     </div>
   </section>
 
@@ -96,26 +140,86 @@
     </div>
   </section>
 
-  <section id="craft" class="world" data-world="craft">
+  <section id="more" class="world" data-world="more">
+    <div class="stage">
     <div class="panel">
-      <h2>What I lift with</h2>
-      <ul class="tools-list">
-        <li>JavaScript</li><li>TypeScript</li><li>React</li><li>Node.js</li><li>Python</li>
-        <li>Go</li><li>PostgreSQL</li><li>GraphQL</li><li>Docker</li><li>AWS</li>
+      <h2>And the rest</h2>
+      <p>Twelve more, from finished apps to weekend prototypes.</p>
+    </div>
+    </div>
+    <div class="show" id="more-list">
+      <ul class="repos">
+        <li><a href="https://github.com/rohithIlluri/Social" target="_blank" rel="noopener"><strong>FriendCatcher</strong><span>Catch friends by crossing paths in the real world, on a 3D radar with levels and streaks.</span><em>TypeScript, Three.js, Firebase</em></a></li>
+        <li><a href="https://github.com/rohithIlluri/POC-S/tree/master/pocs/sparkroom" target="_blank" rel="noopener"><strong>Sparkroom</strong><span>Pitch an idea and it becomes a live room where people and an AI write one draft together.</span><em>Prototype</em></a></li>
+        <li><a href="https://github.com/rohithIlluri/POC-S/tree/master/pocs/tap" target="_blank" rel="noopener"><strong>Tap</strong><span>A social network where two phones prove they met with a signed handshake.</span><em>Prototype, Go</em></a></li>
+        <li><a href="https://poc-gram.vercel.app/" target="_blank" rel="noopener"><strong>Gram</strong><span>A private calorie tracker. Type a meal and every item is weighed in grams, all on your device.</span><em>Live app</em></a></li>
+        <li><a href="https://github.com/rohithIlluri/POC-S/tree/master/pocs/aipet" target="_blank" rel="noopener"><strong>Aipet</strong><span>A terminal pet that reads your coding agent logs and coaches your token spend.</span><em>Prototype</em></a></li>
+        <li><a href="https://github.com/rohithIlluri/POC-S/tree/master/pocs/ccr" target="_blank" rel="noopener"><strong>CCR</strong><span>Sorts coding prompts by difficulty and sends each to the right agent and model.</span><em>Prototype</em></a></li>
+        <li><a href="https://github.com/rohithIlluri/POC-S/tree/master/pocs/signalhire" target="_blank" rel="noopener"><strong>Signalhire</strong><span>Helps reviewers spot mass-generated job applications. It never rejects anyone by itself.</span><em>Prototype</em></a></li>
+        <li><a href="https://github.com/rohithIlluri/polymarket-soccer-bot" target="_blank" rel="noopener"><strong>Soccer bot</strong><span>Prices soccer matches from bookmaker odds, expected goals and form, then sizes bets.</span><em>Python</em></a></li>
+        <li><a href="https://github.com/rohithIlluri/ai" target="_blank" rel="noopener"><strong>Battle royale</strong><span>A multiplayer browser shooter with a shrinking safe zone.</span><em>Node.js, Socket.IO</em></a></li>
+        <li><a href="https://github.com/rohithIlluri/spotify-UI" target="_blank" rel="noopener"><strong>Open music</strong><span>A Spotify player interface.</span><em>React</em></a></li>
+        <li><a href="https://github.com/rohithIlluri/employee_management_system" target="_blank" rel="noopener"><strong>Employee manager</strong><span>Staff records with a web front end and a Java API.</span><em>React, Java</em></a></li>
+        <li><a href="https://github.com/rohithIlluri/Storage_App" target="_blank" rel="noopener"><strong>Storage app</strong><span>File uploads with accounts, on Google Cloud.</span><em>Python, Flask</em></a></li>
       </ul>
     </div>
   </section>
 
+  <section id="craft" class="world" data-world="craft">
+    <div class="stage">
+    <div class="panel">
+      <h2>What I lift with</h2>
+      <ul class="tools-list">
+        <li>JavaScript</li><li>TypeScript</li><li>React</li><li>Next.js</li><li>Node.js</li><li>Express</li><li>Python</li><li>Java</li><li>Go</li><li>PostgreSQL</li><li>MongoDB</li><li>Firebase</li><li>GraphQL</li><li>Tailwind CSS</li><li>Docker</li><li>AWS</li><li>Git</li>
+      </ul>
+    </div>
+    </div>
+    <div class="show" id="numbers">
+      <h3>What I actually lift</h3>
+      <dl class="numbers">
+        <div><dt>Deadlift</dt><dd>340 <small>lb</small></dd></div>
+        <div><dt>Bench press</dt><dd>180 <small>lb</small></dd></div>
+        <div><dt>Longest run</dt><dd>11.32 <small>miles</small></dd></div>
+        <div><dt>Typing, 15 seconds</dt><dd>103 <small>wpm</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
   <section id="muses" class="world" data-world="muses">
+    <div class="stage">
     <div class="panel">
       <h2 class="sr">Films and music that shaped me</h2>
       <ul class="muses">
         <li><button type="button" data-form="katana" aria-pressed="true">Kill Bill <small>Style as substance</small></button></li>
         <li><button type="button" data-form="briefcase" aria-pressed="false">Pulp Fiction <small>Structure is optional</small></button></li>
         <li><button type="button" data-form="hole" aria-pressed="false">Interstellar <small>Scope, earned</small></button></li>
+        <li><button type="button" data-form="bat" aria-pressed="false">The Dark Knight <small>Epic superhero masterpiece</small></button></li>
         <li><button type="button" data-form="ripple" aria-pressed="false">A.R. Rahman <small>The score beneath everything</small></button></li>
         <li><button type="button" data-form="bolt" aria-pressed="false">AC/DC <small>Ship it loud</small></button></li>
         <li><button type="button" data-form="crossing" aria-pressed="false">The Beatles <small>The fundamentals</small></button></li>
+        <li><button type="button" data-form="mic" aria-pressed="false">Linkin Park <small>RIP Chester Bennington</small></button></li>
+      </ul>
+    </div>
+    </div>
+    <div class="show" id="listen">
+      <h3>Play something</h3>
+      <div class="music js-only">
+        <div class="tabs" role="group" aria-label="What to play">
+          <button type="button" aria-pressed="false" data-src="https://www.youtube-nocookie.com/embed/videoseries?list=PLM968uqsSH4ThR2IgnbkpvH8Ueszeub-z" data-link="https://www.youtube.com/playlist?list=PLM968uqsSH4ThR2IgnbkpvH8Ueszeub-z">My playlist</button>
+          <button type="button" aria-pressed="false" data-src="https://open.spotify.com/embed/artist/711MCceyCBcFnzjGY4Q7Un" data-link="https://open.spotify.com/artist/711MCceyCBcFnzjGY4Q7Un">AC/DC</button>
+          <button type="button" aria-pressed="false" data-src="https://open.spotify.com/embed/artist/3WrFJ7ztbogyGnTHbHJFl2" data-link="https://open.spotify.com/artist/3WrFJ7ztbogyGnTHbHJFl2">The Beatles</button>
+          <button type="button" aria-pressed="false" data-src="https://open.spotify.com/embed/artist/1mYsTxnqsietFxj1OgoGbG" data-link="https://open.spotify.com/artist/1mYsTxnqsietFxj1OgoGbG">A.R. Rahman</button>
+          <button type="button" aria-pressed="false" data-src="https://open.spotify.com/embed/artist/6XyY86QOPPrYVGvF9ch6wz" data-link="https://open.spotify.com/artist/6XyY86QOPPrYVGvF9ch6wz">Linkin Park</button>
+        </div>
+        <div class="player"></div>
+        <a class="outside" href="https://www.youtube.com/playlist?list=PLM968uqsSH4ThR2IgnbkpvH8Ueszeub-z" target="_blank" rel="noopener">Open in YouTube</a>
+      </div>
+      <h3>Watch something</h3>
+      <ul class="films">
+        <li><a href="https://www.themoviedb.org/movie/24" target="_blank" rel="noopener"><strong>Kill Bill: Vol. 1</strong> <span>2003</span></a></li>
+        <li><a href="https://www.themoviedb.org/movie/680" target="_blank" rel="noopener"><strong>Pulp Fiction</strong> <span>1994</span></a></li>
+        <li><a href="https://www.themoviedb.org/movie/157336" target="_blank" rel="noopener"><strong>Interstellar</strong> <span>2014</span></a></li>
+        <li><a href="https://www.themoviedb.org/movie/155" target="_blank" rel="noopener"><strong>The Dark Knight</strong> <span>2008</span></a></li>
       </ul>
     </div>
   </section>
@@ -133,12 +237,15 @@
       <p class="links">
         <a href="mailto:rohith.illuri@gmail.com">rohith.illuri@gmail.com</a>
         <a href="https://github.com/rohithIlluri" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://linkedin.com/in/rohithilluri" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://linkedin.com/in/sree-naga-illuri" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://twitter.com/notforgrind" target="_blank" rel="noopener">X</a>
+        <span>Discord: tars9791</span>
       </p>
     </div>
   </section>
 </main>
 
+<dialog id="dish"></dialog>
 <dialog id="menu" aria-label="Menu">
   <input id="find" type="text" aria-label="Filter the menu" placeholder="Where to?" autocomplete="off" spellcheck="false" />
   <ul></ul>

@@ -3,6 +3,8 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { DISHES, REGISTRY } from '../site/js/data.js';
+import { search, toCandles } from '../site/js/demos.js';
 import { SHAPES } from '../site/js/shapes.js';
 import { Net, dataset } from '../site/js/net.js';
 
@@ -34,7 +36,7 @@ describe('document', () => {
     for (const id of ids) assert.ok(doc.getElementById(id), `#${id} missing`);
   });
   test('project links go to repositories, not the profile', () => {
-    const links = all('a.go').map((a) => a.href);
+    const links = all('.panel a[href^="https://github.com/rohithIlluri/"]').filter((a) => !a.closest('#contact')).map((a) => a.href);
     assert.equal(links.length, 4);
     for (const l of links) assert.match(l, /^https:\/\/github\.com\/rohithIlluri\/[\w-]+$/);
   });
@@ -46,7 +48,7 @@ describe('document', () => {
 
 describe('resilience', () => {
   test('content is never hidden waiting for JS', () => {
-    assert.equal(all('h2').length, 7);
+    assert.equal(all('h2').length, 8);
     assert.match(css, /html:not\(\.js\) \.js-only \{ display: none; \}/);
     for (const [rule] of css.matchAll(/[^{}]+\{[^}]*opacity:\s*0[;\s][^}]*\}/g)) assert.match(rule, /\.muses small/, rule);
     assert.match(css, /html:not\(\.js\) \.muses small \{ opacity: 1/);
@@ -66,9 +68,12 @@ describe('resilience', () => {
 
 describe('security', () => {
   const csp = doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
-  test('CSP is self-only with no inline allowance', () => {
+  test('CSP allows no inline code and only the three named outside hosts', () => {
     assert.match(csp, /default-src 'none'/);
-    assert.ok(!csp.includes('unsafe') && !csp.includes('http'));
+    assert.ok(!csp.includes('unsafe'));
+    assert.match(csp, /script-src 'self';/);
+    assert.deepEqual(csp.match(/https?:[^\s;]+/g).sort(), ['https://api.coingecko.com', 'https://open.spotify.com', 'https://www.youtube-nocookie.com']);
+    for (const b of all('[data-src]')) assert.ok(csp.includes(new URL(b.dataset.src).origin), b.dataset.src);
     assert.equal(all('script:not([src]), style, [style], [onclick]').length, 0);
   });
   test('new-tab links carry noopener', () => {
@@ -79,13 +84,34 @@ describe('security', () => {
 test('text meets 4.5:1 contrast in every world', () => {
   const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const worlds = [...css.matchAll(/data-world="(\w+)"\] \{ --ground: (#\w{6}); --ink: (#\w{6})/g)];
-  assert.equal(worlds.length, 8);
+  assert.equal(worlds.length, 9);
   for (const [, name, a, b] of worlds) { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); assert.ok((x + 0.05) / (y + 0.05) >= 4.5, name); }
 });
 
-test('page weight stays under 300 KB before the share image', () => {
-  const size = (d) => readdirSync(d, { withFileTypes: true }).reduce((s, f) => s + (f.isDirectory() ? size(new URL(f.name + '/', d)) : f.name === 'og.jpg' ? 0 : statSync(new URL(f.name, d)).size), 0);
-  assert.ok(size(site) < 300 * 1024, `${size(site)} bytes`);
+test('page stays under 300 KB, and lazy images under 300 KB more', () => {
+  const size = (d, skip = []) => readdirSync(d, { withFileTypes: true }).filter((f) => !skip.includes(f.name)).reduce((s, f) => s + (f.isDirectory() ? size(new URL(f.name + '/', d)) : statSync(new URL(f.name, d)).size), 0);
+  assert.ok(size(site, ['og.jpg', 'img']) < 300 * 1024, `${size(site, ['og.jpg', 'img'])} bytes`);
+  assert.ok(size(new URL('img/', site)) < 300 * 1024);
+});
+
+describe('demos', () => {
+  test('every plate has its photo and a price', () => {
+    assert.equal(DISHES.length, 6);
+    for (const d of DISHES) { assert.ok(existsSync(new URL(`img/${d.img}.webp`, site)), d.img); assert.ok(d.price > 0); }
+  });
+  test('registry search follows the CLI filters', () => {
+    assert.equal(search([]).length, REGISTRY.length);
+    assert.ok(search(['sql']).some((e) => e.name.endsWith('/sql-helper')));
+    assert.ok(search(['--type', 'skill']).every((e) => e.type === 'skill'));
+    assert.deepEqual(search(['zzz']), []);
+  });
+  test('candles keep the series ends and extremes', () => {
+    const s = Array.from({ length: 168 }, (_, i) => 100 + Math.sin(i / 9) * 10), c = toCandles(s);
+    assert.equal(c.length, 24); assert.equal(c[0][0], s[0]); assert.equal(c[23][1], s[167]);
+    for (const [o, e, hi, lo] of c) assert.ok(hi >= Math.max(o, e) && lo <= Math.min(o, e));
+    const flat = SHAPES.candles(500, toCandles(Array(168).fill(1)));
+    for (const v of flat.data ?? flat) assert.ok(Number.isFinite(v));
+  });
 });
 
 describe('particle forms', () => {

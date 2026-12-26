@@ -245,18 +245,28 @@ export class Field {
   release() { this.ptr.x = this.ptr.y = 9; }
   burst(x, y) { const [wx, wy] = this.toWorld(x, y); this.shock = { x: wx, y: wy, age: 0 }; }
 
-  pose(o) {
+  pose(o, lift = 0) {
     const wide = this.w > this.h * 1.05, asp = this.w / this.h, p = this.ptr;
-    const [x, y, s] = wide ? o.wide : o.tall;
+    const [x, y0, s] = wide ? o.wide : o.tall, y = y0 + lift * 2;
     const scale = s * (wide ? Math.min(1.1, asp / 1.6) : Math.min(1.25, asp / 0.5));
     const sway = o.spin ? this.time * o.spin : Math.sin(this.time * 0.35) * (o.sway ?? 0.22);
     return { rot: rotation(o.rx + p.sy * 0.16 + this.spin.x, o.ry + sway + p.sx * 0.35 + this.spin.y, o.rz || 0), off: [x * HALF_H * asp, y * HALF_H, 0, scale], floor: o.floor === undefined ? null : y * HALF_H + o.floor * scale };
   }
 
-  /** a, b: {form, pose, ink, ground, glow}; mix 0..1; edge: css px from the top where b's section starts; sway: seam ripple. */
+  /** Rebuild a form from data. */
+  recast(name, data) { this.upload(name, SHAPES[name](this.max, data)); }
+
+  /** a, b: {form, pose, ink, ground, glow, lift}; mix 0..1; edge: css px from the top where b's section starts; sway: seam ripple. */
   frame(dt, a, b, mix, edge, bass, sway = 0) {
     const { gl, sim, draw, ptr, spin } = this;
     if (gl.isContextLost()) return;
+    const still = a.form === b.form && a.pose === b.pose;
+    /* the form has scrolled away and a demo fills the screen: rest the GPU */
+    if (still && a.lift > 1.25) {
+      if (!this.resting) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.resting = true; }
+      return;
+    }
+    this.resting = false;
     this.adapt(dt);
     /* follow the display's pace rather than each frame's jitter */
     this.step += (Math.min(dt, 1 / 30) - this.step) * 0.2; dt = this.step;
@@ -272,7 +282,7 @@ export class Field {
     const cap = (v) => Math.max(-14, Math.min(14, v));
     this.shock.age += dt;
 
-    const [src, dst] = this.state, A = this.pose(a.pose), B = this.pose(b.pose);
+    const [src, dst] = this.state, A = this.pose(a.pose, a.lift), B = this.pose(b.pose, b.lift);
     const attr = (loc, buffer) => { gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0); };
     const sa = this.shape(a.form), sb = this.shape(b.form);
     attr(0, src.pos); attr(1, src.vel); attr(2, sa); attr(3, sb); attr(4, this.seed);
@@ -299,7 +309,6 @@ export class Field {
     for (let i = 0; i < 5; i++) gl.disableVertexAttribArray(i);
     gl.disable(gl.BLEND);
 
-    const still = a.form === b.form && a.pose === b.pose;
     const lit = !a.traced ? 0 : still ? 1 : Math.max(0, 1 - mix * 1.5) ** 1.5;
     const gas = lit > 0.01 && this.hdr, trace = Math.min(this.holeScale, 720 / H);
     if (gas) this.blit(this.pass.hole, this.target('hole', W * trace, H * trace), null, (u) => {

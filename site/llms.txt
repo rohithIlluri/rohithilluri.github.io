@@ -8,9 +8,10 @@
 - [Cryptoapp](https://github.com/rohithIlluri/cryptoapp): cryptocurrency market dashboard. React, Recharts, CoinGecko.
 - [Agent registry](https://github.com/rohithIlluri/agent-registry): CLI to find and install MCP servers, skills and plugins for Claude Code and Codex. Go.
 - [Nnets](https://github.com/rohithIlluri/Nnets): autograd engine and neural network from scratch, after micrograd. Python.
+- [More on GitHub](https://github.com/rohithIlluri): FriendCatcher, Sparkroom, Tap, Gram, Aipet, CCR, Signalhire, a soccer market bot and others.
 
 ## Contact
 
 - Email: rohith.illuri@gmail.com
 - GitHub: https://github.com/rohithIlluri
-- LinkedIn: https://linkedin.com/in/rohithilluri
+- LinkedIn: https://linkedin.com/in/sree-naga-illuri

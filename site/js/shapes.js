@@ -67,9 +67,13 @@ const bowl = (n) => {
   ]);
 };
 
-const candles = (n) => {
+/* rows: optional [open, close, high, low]; without them, a random walk. */
+const candles = (n, rows) => {
   let v = -0.55; const cs = [];
-  for (let i = 0; i < 24; i++) {
+  if (rows) {
+    const lo = Math.min(...rows.map((r) => r[3])), k = 2.3 / (Math.max(...rows.map((r) => r[2])) - lo || 1);
+    rows.forEach((r, i) => cs.push([(i - (rows.length - 1) / 2) * 0.165, ...r.map((p) => (p - lo) * k - 1.1)]));
+  } else for (let i = 0; i < 24; i++) {
     const o = v, c = Math.min(1.35, Math.max(-1, v + 0.075 + (R() - 0.5) * 0.62));
     cs.push([(i - 11.5) * 0.165, o, c, Math.max(o, c) + R() * 0.22, Math.min(o, c) - R() * 0.22]);
     v = c;
@@ -146,6 +150,33 @@ const bolt = (n) => {
   ]);
 };
 
+/* One tower per repository. */
+const blocks = (n) => {
+  const t = Array.from({ length: 16 }, (_, i) => [(i % 4 - 1.5) * 0.62, (floor(i / 4) - 1.5) * 0.62, 0.35 + ((i * 7) % 16) / 16 * 1.75, i % 5 === 0 ? 1 : i % 3 === 0 ? 0 : 0.5]);
+  return build(n, t.map(([x, z, h, tone]) => [0.6 + h, () => {
+    const p = box(x, -1 + h / 2, z, 0.46, h, 0.46, tone, 0.6);
+    if (R() < 0.3) p[1] = -1 + Math.round((p[1] + 1) / 0.16) * 0.16; /* floors */
+    return p;
+  }]));
+};
+
+const bat = (n) => {
+  const half = [[0, 0.42], [0.1, 0.42], [0.16, 0.62], [0.24, 0.3], [0.6, 0.34], [0.72, 0.72], [1.7, 0.52], [2.05, -0.1], [1.62, 0.02], [1.3, -0.32], [0.95, -0.12], [0.6, -0.5], [0.3, -0.34], [0, -0.85]];
+  const P = [...half, ...half.slice(1, -1).reverse().map(([x, y]) => [-x, y])];
+  const inside = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+  return build(n, [
+    [5, () => { let x, y; do { x = R() * 4.2 - 2.1; y = R() * 1.7 - 0.9; } while (!inside(x, y)); return [x, y, (R() < 0.5 ? -0.09 : 0.09) + x * x * 0.12, 0]; }],
+    [1.4, () => { const i = floor(R() * P.length), a = P[i], b = P[(i + 1) % P.length], t = R(), x = a[0] + (b[0] - a[0]) * t; return [x, a[1] + (b[1] - a[1]) * t, (R() - 0.5) * 0.2 + x * x * 0.12, 0]; }],
+  ]);
+};
+
+const mic = (n) => build(n, [
+  [7, () => { const p = ball(0, 1.05, 0, 0.5, 0); const a = Math.atan2(p[2], p[0]), g = 26; if (R() < 0.75) { const k = Math.round((a / TAU) * g) / g * TAU, r = Math.hypot(p[0], p[2]); if (R() < 0.5) { p[0] = r * cos(k); p[2] = r * sin(k); } else p[1] = Math.round(p[1] * 16) / 16; } return p; }],
+  [1.6, () => { const t = R() * TAU; return [0.47 * cos(t), 0.86 + (R() - 0.5) * 0.12, 0.47 * sin(t), 1]; }],
+  [7, () => tube([0, 0.72, 0], [0, -1.6, 0], 0.36, 0.2, 0)],
+  [0.7, () => { const p = tube([0, 0.2, 0], [0, -0.1, 0], 0.34, 0.33, 0.5); p[2] = abs(p[2]); return p; }],
+]);
+
 /* Four figures mid-stride on a zebra crossing. */
 const crossing = (n) => {
   const limbs = [];
@@ -185,4 +216,4 @@ export function text(n, str) {
   return build(n, [[1, () => { const i = floor(R() * px.length / 2) * 2; return [(px[i] + R() * 2 - 500) / 250, -(px[i + 1] + R() * 2 - 320) / 250, (R() - 0.5) * 0.22, R() < 0.12 ? 0 : 0.5 + R() * 0.5]; }]]);
 }
 
-export const SHAPES = { hole, bowl, candles, cube, net, barbell, katana, briefcase, ripple, bolt, crossing, text: (n) => text(n, 'say hi') };
+export const SHAPES = { hole, bowl, candles, cube, net, barbell, katana, briefcase, ripple, bolt, crossing, blocks, bat, mic, text: (n) => text(n, 'say hi') };
