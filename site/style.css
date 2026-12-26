@@ -119,10 +119,11 @@ html:not(.gl) .stage { height: auto; }
 .screen button span { display: block; color: #c3caff; }
 .screen i { font-style: normal; } .curated, .good { color: #7dffb0; } .verified { color: #7fe3ff; } .community, .warn { color: #ffe14d; }
 .typed { color: #ffe14d; margin-top: 0.9rem; } .bold { font-weight: 700; }
-.term form { display: flex; gap: 0.8rem; align-items: center; border-top: 2px solid #3a49e8; margin-top: 1rem; padding-top: 1rem; }
+.term .prompt { display: flex; gap: 0.8rem; align-items: center; border-top: 2px solid #3a49e8; margin-top: 1rem; padding-top: 1rem; }
 .term input { flex: 1; min-width: 0; padding: 0.5rem 0; } .term input:focus { outline: 0; }
 .term input::placeholder { color: #a5aeff; opacity: 1; }
-.term form button { background: #fff; color: #1c2fe0; font-weight: 700; padding: 0.5rem 1.1rem; }
+.term .prompt button { background: #fff; color: #1c2fe0; font-weight: 700; padding: 0.5rem 1.1rem; }
+.answer { display: flex; gap: 1.5rem; } .screen .answer button { margin: 0; color: #ffe14d; text-decoration: underline; min-height: 44px; padding: 0 0.8rem 0 0; }
 .tries { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-top: 0.8rem; }
 .tries button { text-decoration: underline; text-underline-offset: 4px; padding: 0.5rem 0; text-align: left; }
 

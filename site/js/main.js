@@ -1,7 +1,7 @@
 import { Field } from './field.js';
 import { Sound } from './sound.js';
 import { mountNet } from './net.js';
-import { mountCrave, mountMarket, mountTerminal, mountMusic } from './demos.js';
+import { mountCrave, mountMarket, mountTerminal, mountMusic, onSend } from './demos.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
@@ -177,8 +177,7 @@ soundButton.addEventListener('click', toggleSound);
 /* ---- say something ---- */
 const words = $('#words'); let typing;
 words.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => field?.write(words.value.trim() || 'say hi'), 90); });
-$('#say').addEventListener('submit', (e) => {
-  e.preventDefault();
+onSend(words, $('#say button'), () => {
   const w = words.value.trim();
   location.href = 'mailto:rohith.illuri@gmail.com?subject=' + encodeURIComponent(w || 'Hi Rohith');
 });

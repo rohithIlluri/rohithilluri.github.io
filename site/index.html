@@ -110,7 +110,7 @@
       <p class="about">This is the published index with the same search rules as the command line tool. Installs here are pretend.</p>
       <div class="term js-only">
         <div class="screen" role="log" aria-label="Terminal output" tabindex="0"></div>
-        <form><label for="agr">$</label><input id="agr" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="agr search git" enterkeyhint="go" /><button type="submit">Run</button></form>
+        <div class="prompt"><label for="agr">$</label><input id="agr" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="agr search review" enterkeyhint="go" /><button type="button">Run</button></div>
         <div class="tries"><button type="button" data-run="agr search sql">agr search sql</button><button type="button" data-run="agr search --agent codex --type mcp-server">MCP servers for Codex</button><button type="button" data-run="agr install code-review">agr install code-review</button><button type="button" data-run="help">help</button></div>
       </div>
     </div>
@@ -227,13 +227,13 @@
   <section id="contact" class="world" data-world="contact">
     <div class="panel">
       <h2>Say something</h2>
-      <form id="say" class="js-only">
+      <div id="say" class="js-only">
         <label for="words">Type a few words and watch them get written.</label>
         <div class="line">
           <input id="words" type="text" maxlength="28" autocomplete="off" spellcheck="false" placeholder="say hi" enterkeyhint="send" />
-          <button type="submit">Send it to me</button>
+          <button type="button">Send it to me</button>
         </div>
-      </form>
+      </div>
       <p class="links">
         <a href="mailto:rohith.illuri@gmail.com">rohith.illuri@gmail.com</a>
         <a href="https://github.com/rohithIlluri" target="_blank" rel="noopener">GitHub</a>

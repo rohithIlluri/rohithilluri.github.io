@@ -95,6 +95,10 @@ test('page stays under 300 KB, and lazy images under 300 KB more', () => {
 });
 
 describe('demos', () => {
+  test('nothing relies on form submission, which embedded viewers block', () => {
+    assert.equal(all('form, [type="submit"]').length, 0);
+    assert.ok(all('button').every((b) => b.getAttribute('type') === 'button'));
+  });
   test('every plate has its photo and a price', () => {
     assert.equal(DISHES.length, 6);
     for (const d of DISHES) { assert.ok(existsSync(new URL(`img/${d.img}.webp`, site)), d.img); assert.ok(d.price > 0); }

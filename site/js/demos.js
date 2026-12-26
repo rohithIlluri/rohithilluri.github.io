@@ -5,6 +5,12 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k != null)); return n; };
 const press = (nodes, on) => nodes.forEach((n) => n.setAttribute('aria-pressed', String(n === on)));
 
+/** Button or Enter sends. Not a <form>: embedded viewers may block form submission outright. */
+export function onSend(input, button, send) {
+  button.addEventListener('click', () => send(input.value));
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(input.value); } });
+}
+
 /* ---- Crave ---- */
 export function mountCrave(root) {
   const grid = $('.dishes', root), find = $('input', root), sheet = $('#dish'), note = $('.count', root), saved = new Set();
@@ -125,7 +131,7 @@ export function search(words) {
 }
 
 export function mountTerminal(root) {
-  const out = $('.screen', root), form = $('form', root), input = $('input', root), installed = new Map(), history = []; let h = 0, pending = null;
+  const out = $('.screen', root), input = $('input', root), hint = input.placeholder, installed = new Map(), history = []; let h = 0, pending = null;
   const say = (text, cls = '') => out.append(el('div', { textContent: text, className: cls }));
   const lookup = (n = '') => REGISTRY.find((e) => e.name === n || short(e.name) === n);
   const commands = {
@@ -147,19 +153,21 @@ export function mountTerminal(root) {
       if (e.mcp) say('⚠ Contains an MCP server (runs as an external process)', 'warn');
       if (e.scripts) say('⚠ Contains executable scripts', 'warn');
       if (e.trust === 'community') say('⚠ Community artifact, not human-reviewed by maintainers', 'warn');
-      say(`Install "${e.name}"? [y/N]`); pending = e;
+      say(`Install "${e.name}"? [y/N]`); pending = e; input.placeholder = 'y or n';
+      out.append(el('div', { className: 'answer' }, ...[['Yes', 'y'], ['No', 'n']].map(([t, v]) => { const b = el('button', { type: 'button', textContent: t }); b.onclick = () => pending === e && run(v); return b; })));
     },
     list() { installed.size ? installed.forEach((e) => say(`${e.name}  ${e.version}`)) : say('No artifacts installed.'); },
   };
   function run(line) {
-    line = line.trim(); if (!line) return;
-    history.push(line); h = history.length; say('$ ' + line, 'typed');
+    line = line.trim() || (pending ? 'n' : hint); /* an empty box runs the suggestion it shows; an unanswered prompt means no, as in the CLI */
+    history.push(line); h = history.length; say('$ ' + line, 'typed'); const typed = out.lastChild;
     if (pending) {
-      const e = pending; pending = null;
+      const e = pending; pending = null; input.placeholder = hint; $$('.answer', out).forEach((a) => a.remove());
       if (/^y(es)?$/i.test(line)) { installed.set(e.name, e); say(`✓ ${short(e.name)} added to this demo. Nothing was installed on your device.`, 'good'); }
       else if (/^no?$/i.test(line)) say('Cancelled.'); else { say('Cancelled.'); exec(line); }
     } else exec(line);
-    out.scrollTop = out.scrollHeight;
+    /* show the answer from its first line */
+    if (typed.isConnected) out.scrollTop += typed.getBoundingClientRect().top - out.getBoundingClientRect().top;
   }
   function exec(line) {
     const words = line.split(/\s+/); if (words[0] === 'agr') words.shift();
@@ -167,7 +175,7 @@ export function mountTerminal(root) {
     const name = words.shift() || 'help';
     Object.hasOwn(commands, name) ? commands[name](words) : say(`Unknown command "${name}". Type help.`);
   }
-  form.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); input.value = ''; });
+  onSend(input, $('.prompt button', root), (line) => { input.value = ''; run(line); });
   input.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' && h > 0) { input.value = history[--h]; e.preventDefault(); } if (e.key === 'ArrowDown') { h = Math.min(history.length, h + 1); input.value = history[h] ?? ''; } });
   $$('[data-run]', root).forEach((b) => { b.onclick = () => run(b.dataset.run); });
   run('agr search --type skill'); out.scrollTop = 0;
