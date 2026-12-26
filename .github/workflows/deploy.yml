@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '20'
       - run: npm install --no-save jsdom@29.0.0
-      - run: npm run test:poc
+      - run: npm test
 
   deploy:
     needs: test

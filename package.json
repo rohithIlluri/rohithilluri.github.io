@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test:poc": "node --test tests/poc/poc.test.mjs"
+    "test": "node --test tests/site.test.mjs"
   },
   "devDependencies": {
     "jsdom": "^29.0.0"
-  }
+  },
+  "type": "module"
 }
