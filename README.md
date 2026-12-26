@@ -10,7 +10,9 @@ npm ci && npm test
 | File | What it does |
 |---|---|
 | `site/js/field.js` | WebGL2 particle physics (transform feedback) and rendering |
+| `site/js/glsl.js` | Ray-traced black hole, bloom, liquid seams and shock refraction |
 | `site/js/shapes.js` | Generators for each form: black hole, bowl, candles, cube, and so on |
+| `site/js/forge.js` | Worker that builds those forms off the main thread |
 | `site/js/main.js` | Scenes, scroll, type, menu. Edit `WORLDS` and `MUSES` to restage |
 | `site/js/net.js` | The neural network that trains in the page |
 | `site/js/sound.js` | Generative soundtrack in plain WebAudio |

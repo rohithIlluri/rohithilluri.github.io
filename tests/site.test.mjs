@@ -58,7 +58,7 @@ describe('resilience', () => {
   test('every world has colours in CSS and a scene in JS', () => {
     for (const el of all('.world')) {
       assert.ok(css.includes(`[data-world="${el.dataset.world}"] { --ground`), el.dataset.world);
-      assert.match(main, new RegExp(`\\n  ${el.dataset.world}: \\{ form:`));
+      assert.match(main, new RegExp(`\\n  ${el.dataset.world}: \\{ [^\\n]*form:`));
     }
     for (const b of all('[data-form]')) assert.ok(SHAPES[b.dataset.form], b.dataset.form);
   });
@@ -97,6 +97,10 @@ describe('particle forms', () => {
       for (let i = 0; i < a.length; i++) assert.ok(Number.isFinite(a[i]) && Math.abs(a[i]) < 7, `${name}[${i}] = ${a[i]}`);
     });
   }
+});
+
+test('module graph is complete', () => {
+  for (const f of readdirSync(new URL('js/', site))) for (const [, m] of read('js/' + f).matchAll(/(?:from |new URL\()'(\.\/[^']+)'/g)) assert.ok(existsSync(new URL('js/' + m, site)), `${f} -> ${m}`);
 });
 
 describe('live network', () => {

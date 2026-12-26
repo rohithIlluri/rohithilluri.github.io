@@ -18,6 +18,9 @@ html:not(.js) .js-only { display: none; }
 .world { position: relative; min-height: 185vh; color: var(--ink); --pad: clamp(1.25rem, 4.5vw, 5rem); }
 .world::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ground); }
 html:not(.gl) .world { min-height: 100vh; }
+.gl .world { cursor: grab; touch-action: pan-y pinch-zoom; }
+.gl .panel > * { cursor: auto; }
+.gl.grabbing, .gl.grabbing * { cursor: grabbing; user-select: none; }
 [data-world="hero"] { --ground: #08080b; --ink: #f6f1e7; }
 [data-world="crave"] { --ground: #c3260d; --ink: #fff3dc; }
 [data-world="crypto"] { --ground: #03281f; --ink: #e4fbef; }
