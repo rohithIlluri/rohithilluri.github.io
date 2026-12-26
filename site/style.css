@@ -51,7 +51,7 @@ h2 { font-size: clamp(3.4rem, 9.2vw, 10rem); font-stretch: 72%; max-width: 6.2em
 .hero { min-height: 150vh; }
 .hero .panel { justify-content: flex-end; gap: clamp(1rem, 3vh, 2rem); }
 h1 { width: 100%; }
-html:not(.js) h1 { font-size: 11vw; font-stretch: 74%; }
+html:not(.js) .name { font-size: 10.5vw; font-stretch: 74%; }
 .name { display: flex; justify-content: space-between; white-space: pre; font-size: 13.2vw; font-stretch: 85%; line-height: 0.74; }
 .name i { font-style: normal; }
 .name .gap { width: 0.16em; }
