@@ -55,11 +55,11 @@ function stretchName(dt, px, py) {
 }
 
 /* ---- layout ---- */
-const sections = $$('.world').map((el) => ({ el, h2: $('h2:not(.sr)', el), stage: $('.stage', el), world: WORLDS[el.dataset.world], key: el.dataset.world }));
-let vh = innerHeight;
+const sections = $$('.world').map((el) => ({ el, h2: $('h2:not(.sr)', el), stage: $('.stage', el), panel: $('.panel', el), world: WORLDS[el.dataset.world], key: el.dataset.world }));
+let vh = innerHeight, field = null;
 function measure() {
-  vh = innerHeight;
-  for (const s of sections) { s.top = s.el.offsetTop; s.height = s.el.offsetHeight; s.hold = s.stage ? s.stage.offsetHeight : s.height; const c = getComputedStyle(s.el); s.inkCss = c.getPropertyValue('--ink'); s.groundCss = c.getPropertyValue('--ground'); s.ground = rgb(c.getPropertyValue('--ground').trim()); }
+  vh = field?.canvas.clientHeight || innerHeight; /* the canvas keeps its height when a phone's toolbar slides away */
+  for (const s of sections) { s.top = s.el.offsetTop; s.height = s.el.offsetHeight; s.hold = (s.stage || s.el).offsetHeight - s.panel.offsetHeight; const c = getComputedStyle(s.el); s.inkCss = c.getPropertyValue('--ink'); s.groundCss = c.getPropertyValue('--ground'); }
   boxes = glyphs.map((g) => { const r = g.getBoundingClientRect(); return r.left + r.width / 2; });
   boxes.y = glyphs[0].getBoundingClientRect().top + scrollY + glyphs[0].offsetHeight / 2;
 }
@@ -67,7 +67,6 @@ measure();
 document.fonts?.ready.then(() => { measure(); });
 
 /* ---- field ---- */
-let field = null;
 try { field = new Field($('#field'), { calm }); root.classList.add('gl'); measure(); }
 catch (e) { console.info('Running without the particle field:', e.message); $('#field').remove(); }
 field?.canvas.addEventListener('webglcontextlost', () => { field = null; root.classList.remove('gl'); $('#field').remove(); measure(); });
@@ -88,12 +87,13 @@ museButtons.forEach((b) => {
   b.addEventListener('click', choose);
 });
 
-const side = (s, form = s.world.form) => ({ form, pose: s.key === 'muses' ? MUSES[form] : s.world.pose, ink: s.world.ink, glow: s.world.glow, traced: s.world.traced, ground: s.ground });
-/* once the demo scrolls in, the form rides up and away with its panel */
-const look = (s, form, y) => ({ ...(s.key === 'muses' ? side(s, form) : side(s)), lift: s.stage ? Math.max(0, Math.min(vh * 1.6, y + vh - s.top - s.hold)) / vh : 0 });
+const side = (s, form = s.world.form) => ({ form, pose: s.key === 'muses' ? MUSES[form] : s.world.pose, ink: s.world.ink, glow: s.world.glow, traced: s.world.traced });
+const look = (s, form) => (s.key === 'muses' ? side(s, form) : side(s));
+/* screens the form has ridden up with its panel; exact, so form and page move as one */
+const ride = (s, y) => Math.max(0, y - s.top - s.hold) / vh;
 const mouse = { x: innerWidth / 2, y: innerHeight };
 const sound = new Sound();
-let last = performance.now(), barGround = '', barInk = '', level = 0, lastY = scrollY, sway = 0, flow = { pair: '', mix: 1 };
+let last = performance.now(), barGround = '', barInk = '', level = 0, flow = { pair: '', mix: 1 };
 
 function loop(now) {
   const dt = Math.max(0.001, (now - last) / 1000); last = now;
@@ -113,24 +113,24 @@ function loop(now) {
   const alone = up === down;
   level += (sound.level() - level) * Math.min(1, dt * 9);
   /* the seam tracks the page exactly; the morph glides after it */
-  const pair = alone ? here.key : up + '/' + down, goal = alone ? (here.key === 'muses' ? muse.t : 1) : mix;
+  const pair = alone ? here.key : up + '/' + down, goal = alone ? (here.key === 'muses' ? muse.t : 1) : Math.min(1, mix * 1.2);
+  /* each form travels with its own section: one dissolves on its way out as the next assembles on its way in */
+  const shift = alone ? [ride(here, y)] : [ride(sections[up], y), -edge / vh];
   if (pair !== flow.pair) flow = { pair, mix: goal };
   flow.mix += (goal - flow.mix) * (alone || calm ? 1 : 1 - Math.exp(-dt * 11));
-  const speed = Math.min(1, Math.abs(y - lastY) / dt / 2600); lastY = y;
-  sway += (speed - sway) * (1 - Math.exp(-dt * (speed > sway ? 9 : 2.4)));
-  field?.frame(dt, look(sections[up], alone ? muse.from : muse.to, y), look(sections[down], muse.to, y), flow.mix, alone ? 1e5 : edge, level, calm ? 0 : sway * 0.05);
+  field?.frame(dt, look(sections[up], alone ? muse.from : muse.to), look(sections[down], muse.to), flow.mix, alone ? 1e5 : edge, level, ...shift);
 
   const under = sections.find((s) => y + 30 < s.top + s.height) || here;
   if (under.inkCss !== barInk) root.style.setProperty('--bar', (barInk = under.inkCss));
   /* over a demo the bar gets the section's colour behind it, so text never runs through text */
-  const solid = under.stage && y > under.top + under.hold - 10 ? under.groundCss : 'transparent';
+  const solid = ride(under, y) > 0.2 ? under.groundCss : 'transparent';
   if (solid !== barGround) root.style.setProperty('--bar-ground', (barGround = solid));
 
   if (!calm) for (const s of sections) {
     if (!s.h2 || s.top > y + vh || s.top + s.height < y) continue;
-    /* headings arrive condensed and open up as their section takes the screen */
-    const p = Math.max(0, Math.min(1, 1 - (s.top - y) / vh)), goal = 50 + 24 * p * p * (3 - 2 * p), was = s.wide ?? 50, wide = was + (goal - was) * (1 - Math.exp(-dt * 9));
-    if (Math.abs(wide - was) > 0.03) { s.wide = wide; s.h2.style.fontStretch = wide.toFixed(1) + '%'; }
+    /* headings arrive condensed and open up; a transform, so lines never re-wrap mid-scroll */
+    const p = Math.max(0, Math.min(1, 1 - (s.top - y) / vh)), goal = 0.7 + 0.3 * p * p * (3 - 2 * p), was = s.wide ?? 0.7, wide = was + (goal - was) * (1 - Math.exp(-dt * 9));
+    if (Math.abs(wide - was) > 0.0004) { s.wide = wide; s.h2.style.transform = `scaleX(${wide.toFixed(4)})`; }
   }
   stretchName(dt, mouse.x, mouse.y + y);
   requestAnimationFrame(loop);

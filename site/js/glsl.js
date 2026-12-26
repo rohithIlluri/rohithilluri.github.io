@@ -2,13 +2,11 @@
 export const FULL_V = `#version 300 es
 out vec2 uv; void main() { uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(uv * 2. - 1., 0., 1.); }`;
 
-/** Height of the liquid seam above (+) or below (-) the section boundary, in device pixels. */
+/** Where one section meets the next, in device pixels from the bottom. */
 export const SEAM = `
-uniform highp float uEdge, uSway, uClock, uUnit;
-highp float seam(highp float x) {
-  highp float k = x / uUnit;
-  return uEdge + uSway * uUnit * (sin(k * 5.1 + uClock * 2.6) * .55 + sin(k * 9.7 - uClock * 3.4) * .3 + sin(k * 17. + uClock * 5.) * .15);
-}`;
+uniform highp float uEdge, uUnit;
+#define seam(x) uEdge
+`;
 
 /**
  * Black hole. Each pixel's light ray is integrated through Schwarzschild
@@ -76,8 +74,8 @@ void main() {
 }`;
 
 export const COPY_F = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uTex; ${SEAM}
-void main() { if (gl_FragCoord.y < seam(gl_FragCoord.x)) discard; o = texture(uTex, uv); }`;
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uTex; uniform float uRise; ${SEAM}
+void main() { if (uv.y < uRise || gl_FragCoord.y < seam(gl_FragCoord.x)) discard; o = texture(uTex, uv - vec2(0., uRise)); }`;
 
 /** Bloom: dual-filter down and up the mip chain. The first step applies each section's glow. */
 export const DOWN_F = `#version 300 es
@@ -98,17 +96,15 @@ void main() {
 /** Final image: shock refraction, liquid seam, glow, filmic shoulder on dark sections, dither. */
 export const FINAL_F = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
-uniform sampler2D uTex, uBloom; uniform vec2 uSize, uAdd; uniform vec3 uGA, uGB, uShock; uniform float uBase; ${SEAM}
+uniform sampler2D uTex, uBloom; uniform vec2 uSize, uAdd; uniform vec3 uShock; uniform float uBase; ${SEAM}
 void main() {
   vec2 px = gl_FragCoord.xy, d = px - uShock.xy; float R = length(d) + 1e-3, w = (R - uShock.z * uUnit * .96) / (uUnit * .07);
   float ring = exp(-w * w) * exp(-uShock.z * 2.6); vec2 bend = d / R * ring * w * .035 * uUnit / uSize;
   vec4 s = texture(uTex, uv - bend);
   if (ring > .01) { s.r = texture(uTex, uv - bend * 1.5).r; s.b = texture(uTex, uv - bend * .5).b; }
-  float line = seam(px.x), up = step(line, px.y), flat_ = step(uEdge, px.y);
+  float line = seam(px.x), up = step(line, px.y);
   vec3 c = s.rgb + texture(uBloom, uv).rgb * .42; float add = mix(uAdd.y, uAdd.x, up);
   c = mix(c, 1. - exp(-c * 1.25), add);
   c += (fract(52.9829189 * fract(dot(px, vec2(.06711056, .00583715)))) - .5) / 255. * step(.002, c.r + c.g);
-  /* the page paints flat colour behind us; cover it only where the seam has moved */
-  float cover = abs(up - flat_); vec3 g = up > .5 ? uGA : uGB;
-  o = vec4(c + g * cover * (1. - s.a), max(s.a, cover));
+  o = vec4(c, s.a);
 }`;

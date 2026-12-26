@@ -109,7 +109,8 @@ export function mountMarket(root, onCandles) {
   svg.addEventListener('pointermove', (e) => { if (!picked) return; const r = svg.getBoundingClientRect(); chart(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); });
   svg.addEventListener('pointerleave', () => picked && chart());
   new ResizeObserver(() => picked && chart()).observe(svg.parentElement);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && Date.now() - stamp > 60000) load(); }, { rootMargin: '100% 0px' }).observe(root);
+  setTimeout(load, 300); /* early, so the list never grows above someone already reading further down */
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !busy && Date.now() - stamp > 60000) load(); }, { rootMargin: '100% 0px' }).observe(root);
   setInterval(() => { if (visible && !document.hidden && coins.length && Date.now() - stamp > 60000) load(); }, 5000);
 }
 

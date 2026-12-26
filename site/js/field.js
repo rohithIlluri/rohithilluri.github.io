@@ -77,18 +77,21 @@ precision lowp float; out vec4 o; void main() { o = vec4(0.); }`;
 const DRAW_V = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 aPos; layout(location=1) in vec4 aVel; layout(location=4) in vec4 aSeed;
-uniform vec2 uView; uniform float uPx, uUnit, uSmear, uFloor, uDark, uThin;
+uniform vec2 uView; uniform vec4 uShift; uniform float uPx, uUnit, uSmear, uFloor, uDark, uThin;
 out float vTone; out float vFade; out vec3 vRun; out float vSize; out float vSoft;
 void main() {
   vec3 p = aPos.xyz;
   if (uDark > 0.) { float up = max(p.y - uFloor, 0.); p = vec3(p.x + up * .18, uFloor, p.z - up * .12); }
   float z = 6. - p.z, s, len = 0.;
-  gl_Position = vec4(p.xy * uView, 0., z);
+  /* same curve as the simulation: a particle belongs to whichever form it is nearer, and is unseen as it changes over */
+  float e = clamp(uShift.z * 1.5 - aSeed.x * .5, 0., 1.); e = e * e * (3. - 2. * e);
+  float own = uShift.w > 0. ? smoothstep(0., .6, abs(e * 2. - 1.)) : 1.;
+  gl_Position = vec4(p.xy * uView + vec2(0., (e < .5 ? uShift.x : uShift.y) * z), 0., z);
   if (z < .4) gl_Position = vec4(2., 2., 2., 1.);
   vRun = vec3(1., 0., 0.); vTone = aPos.w;
   if (uDark > 0.) {
     float up = max(aPos.y - uFloor, 0.);
-    s = uPx * (17. + up * 14.) * 6. / z; vSoft = 1.; vFade = uDark / (1. + up * 1.6);
+    s = uPx * (17. + up * 14.) * 6. / z; vSoft = 1.; vFade = own * uDark / (1. + up * 1.6);
   } else {
     float big = step(.994, aSeed.w), blur = abs(p.z - .35);
     s = uPx * (.55 + aSeed.z * .9 + big * 2.2) * 6. / z;
@@ -96,7 +99,7 @@ void main() {
     vec2 run = (aVel.xy + p.xy * aVel.z / z) * 6. / z * uUnit * uSmear; len = min(length(run), s * 9.);
     if (len > .4) vRun = vec3(normalize(run), len * .5);
     vSoft = clamp((open - 1.) * .8 + big * .5, 0., 1.);
-    vFade = min(s, 1.) * (big > 0. ? .5 : 1.) * smoothstep(.4, 2.5, z) * clamp(1.05 + p.z * .22, .25, 1.) / (open * open) / pow(1. + len / max(s, 1.), .85) * uThin;
+    vFade = min(s, 1.) * (big > 0. ? .5 : 1.) * smoothstep(.4, 2.5, z) * clamp(1.05 + p.z * .22, .25, 1.) / (open * open) / pow(1. + len / max(s, 1.), .85) * uThin * own;
   }
   vSize = max(s, 1.); gl_PointSize = vSize + len;
 }`;
@@ -233,7 +236,8 @@ export class Field {
 
   resize() {
     const w = innerWidth, h = this.canvas.clientHeight || innerHeight;
-    this.w = w; this.h = h;
+    if (w === this.w && h === this.h && this.ratio === this.drawn) return;
+    this.w = w; this.h = h; this.drawn = this.ratio;
     this.canvas.width = Math.round(w * this.ratio); this.canvas.height = Math.round(h * this.ratio);
   }
   toWorld(x, y) { return [((x / this.w) * 2 - 1) * HALF_H * (this.w / this.h), (1 - (y / this.h) * 2) * HALF_H]; }
@@ -245,9 +249,9 @@ export class Field {
   release() { this.ptr.x = this.ptr.y = 9; }
   burst(x, y) { const [wx, wy] = this.toWorld(x, y); this.shock = { x: wx, y: wy, age: 0 }; }
 
-  pose(o, lift = 0) {
+  pose(o) {
     const wide = this.w > this.h * 1.05, asp = this.w / this.h, p = this.ptr;
-    const [x, y0, s] = wide ? o.wide : o.tall, y = y0 + lift * 2;
+    const [x, y, s] = wide ? o.wide : o.tall;
     const scale = s * (wide ? Math.min(1.1, asp / 1.6) : Math.min(1.25, asp / 0.5));
     const sway = o.spin ? this.time * o.spin : Math.sin(this.time * 0.35) * (o.sway ?? 0.22);
     return { rot: rotation(o.rx + p.sy * 0.16 + this.spin.x, o.ry + sway + p.sx * 0.35 + this.spin.y, o.rz || 0), off: [x * HALF_H * asp, y * HALF_H, 0, scale], floor: o.floor === undefined ? null : y * HALF_H + o.floor * scale };
@@ -256,18 +260,17 @@ export class Field {
   /** Rebuild a form from data. */
   recast(name, data) { this.upload(name, SHAPES[name](this.max, data)); }
 
-  /** a, b: {form, pose, ink, ground, glow, lift}; mix 0..1; edge: css px from the top where b's section starts; sway: seam ripple. */
-  frame(dt, a, b, mix, edge, bass, sway = 0) {
+  /** a, b: {form, pose, ink, glow}; mix 0..1; edge: css px from the top where b's section starts;
+   *  shift, shiftB: screens each form is moved up the page. */
+  frame(dt, a, b, mix, edge, bass, shift = 0, shiftB = shift) {
     const { gl, sim, draw, ptr, spin } = this;
     if (gl.isContextLost()) return;
     const still = a.form === b.form && a.pose === b.pose;
     /* the form has scrolled away and a demo fills the screen: rest the GPU */
-    if (still && a.lift > 1.25) {
-      if (!this.resting) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.resting = true; }
-      return;
-    }
-    this.resting = false;
-    this.adapt(dt);
+    const away = still && shift > 1.05;
+    this.rest = away ? (this.rest || 0) + Math.min(dt, 0.05) : 0;
+    if (this.rest > 1.5) return; /* long enough for the form to have settled out of sight */
+    if (!away) this.adapt(dt);
     /* follow the display's pace rather than each frame's jitter */
     this.step += (Math.min(dt, 1 / 30) - this.step) * 0.2; dt = this.step;
     if (!this.calm) this.time += dt;
@@ -282,7 +285,7 @@ export class Field {
     const cap = (v) => Math.max(-14, Math.min(14, v));
     this.shock.age += dt;
 
-    const [src, dst] = this.state, A = this.pose(a.pose, a.lift), B = this.pose(b.pose, b.lift);
+    const [src, dst] = this.state, A = this.pose(a.pose), B = this.pose(b.pose), split = shift !== shiftB, rise = (mix < 0.5 ? shift : shiftB) * 2 * HALF_H;
     const attr = (loc, buffer) => { gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0); };
     const sa = this.shape(a.form), sb = this.shape(b.form);
     attr(0, src.pos); attr(1, src.vel); attr(2, sa); attr(3, sb); attr(4, this.seed);
@@ -294,22 +297,23 @@ export class Field {
     gl.uniform1i(u.uKA, KIND[a.form] || 0); gl.uniform1i(u.uKB, KIND[b.form] || 0);
     gl.uniformMatrix3fv(u.uRA, false, A.rot); gl.uniformMatrix3fv(u.uRB, false, B.rot);
     gl.uniform4fv(u.uOA, A.off); gl.uniform4fv(u.uOB, B.off);
-    gl.uniform4f(u.uPtr, ptr.x, ptr.y, cap(ptr.vx), cap(ptr.vy));
-    gl.uniform3f(u.uShock, this.shock.x, this.shock.y, this.shock.age);
+    gl.uniform4f(u.uPtr, ptr.x, ptr.y - rise, cap(ptr.vx), cap(ptr.vy));
+    gl.uniform3f(u.uShock, this.shock.x, this.shock.y - rise, this.shock.age);
     gl.enable(gl.RASTERIZER_DISCARD);
     gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, dst.tf);
     gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, dst.pos); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 1, dst.vel);
     gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, this.count); gl.endTransformFeedback();
     gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD);
     this.state.reverse();
+    if (away) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return; }
 
     const W = this.canvas.width, H = this.canvas.height, f = 6 / HALF_H, asp = this.w / this.h;
-    const seamAt = H - edge * this.ratio, seam = (u) => { gl.uniform1f(u.uEdge, seamAt); gl.uniform1f(u.uSway, sway); gl.uniform1f(u.uClock, this.time % 1000); gl.uniform1f(u.uUnit, H); };
+    const seamAt = H - edge * this.ratio, seam = (u) => { gl.uniform1f(u.uEdge, seamAt); gl.uniform1f(u.uUnit, H); };
     const scene = this.target('scene', W, H);
     for (let i = 0; i < 5; i++) gl.disableVertexAttribArray(i);
     gl.disable(gl.BLEND);
 
-    const lit = !a.traced ? 0 : still ? 1 : Math.max(0, 1 - mix * 1.5) ** 1.5;
+    const lit = !a.traced ? 0 : still || split ? 1 : Math.max(0, 1 - mix * 1.5) ** 1.5;
     const gas = lit > 0.01 && this.hdr, trace = Math.min(this.holeScale, 720 / H);
     if (gas) this.blit(this.pass.hole, this.target('hole', W * trace, H * trace), null, (u) => {
       gl.uniformMatrix3fv(u.uRot, false, A.rot); gl.uniform4fv(u.uOff, A.off); gl.uniform2f(u.uHalf, HALF_H * asp, HALF_H);
@@ -317,15 +321,15 @@ export class Field {
     });
     gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fbo); gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    if (gas) this.blit(this.pass.copy, scene, this.targets.hole, seam);
+    if (gas) this.blit(this.pass.copy, scene, this.targets.hole, (u) => { seam(u); gl.uniform1f(u.uRise, shift); });
 
     attr(0, dst.pos); attr(1, dst.vel); attr(4, this.seed);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(draw.p); u = draw.u; seam(u);
     const density = Math.sqrt(130000 / this.count), px = (H / 900) * 2.05 * Math.min(1.6, density) * (this.w < this.h ? 0.8 : 1);
-    gl.uniform2f(u.uView, f / asp, f); gl.uniform1f(u.uPx, px);
+    gl.uniform2f(u.uView, f / asp, f); gl.uniform1f(u.uPx, px); gl.uniform4f(u.uShift, shift * 2, shiftB * 2, mix, split ? 1 : 0);
     gl.uniform1f(u.uSmear, this.calm ? 0 : 0.018);
-    gl.uniform1f(u.uThin, still ? 1 : 1 - 2.2 * mix * (1 - mix)); /* keep words readable while a form flies past */
+    gl.uniform1f(u.uThin, still || split ? 1 : 1 - 2.2 * mix * (1 - mix)); /* keep words readable while a form flies past */
     gl.uniform3fv(u.uCA, a.ink.ramp); gl.uniform3fv(u.uCB, b.ink.ramp);
     gl.uniform4f(u.uIA, a.ink.add, a.ink.alpha, b.ink.add, b.ink.alpha);
     const low = mix < 0.5 ? A.floor : B.floor, settled = still ? 1 : Math.abs(mix * 2 - 1) ** 2;
@@ -351,7 +355,6 @@ export class Field {
     this.blit(this.pass.final, null, scene, (u) => {
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, chain[1].tex); gl.uniform1i(u.uBloom, 1);
       seam(u); gl.uniform2f(u.uSize, W, H); gl.uniform2f(u.uAdd, a.ink.add, b.ink.add);
-      gl.uniform3fv(u.uGA, a.ground); gl.uniform3fv(u.uGB, b.ground);
       gl.uniform3f(u.uShock, (this.shock.x / (HALF_H * asp) * 0.5 + 0.5) * W, (this.shock.y / HALF_H * 0.5 + 0.5) * H, this.calm ? 9 : this.shock.age);
     });
   }
