@@ -7,7 +7,7 @@
 import { SHAPES, text } from './shapes.js';
 import { FULL_V, SEAM, HOLE_F, COPY_F, DOWN_F, UP_F, FINAL_F } from './glsl.js';
 
-const KIND = { hole: 1, bowl: 2, candles: 3, cube: 4, net: 5, barbell: 6, ripple: 7, text: 8 };
+const KIND = { hole: 1, bowl: 2, candles: 3, cube: 4, net: 5, barbell: 6, ripple: 7, text: 8, blocks: 9, bat: 10, mic: 11, bolt: 12, katana: 13, briefcase: 14, crossing: 15 };
 
 const SIM = `#version 300 es
 precision highp float;
@@ -18,6 +18,7 @@ uniform int uKA, uKB; uniform mat3 uRA, uRB; uniform vec4 uOA, uOB;
 uniform vec4 uPtr; uniform vec3 uShock;
 out vec4 vPos; out vec4 vVel;
 
+mat2 turn(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 vec4 place(int k, vec4 a, mat3 rot, vec4 off) {
   vec3 p = a.xyz; float c = a.w, t = uT; vec4 s = aSeed;
   if (k == 1) {
@@ -28,7 +29,8 @@ vec4 place(int k, vec4 a, mat3 rot, vec4 off) {
       return vec4(vec3(d * (.86 + o + uBass * .2 * s.x), -.3) * off.w + off.xyz, clamp(c * mix(.62, 1., over) - .16 * d.x, 0., 1.));
     }
     float r = p.x + uBass * .25 * s.x, th = p.y + t * 1.15 / pow(p.x, 1.5);
-    vec3 q = rot * vec3(r * cos(th), p.z, r * sin(th));
+    r += .09 * sin(th * 2. + r * 5. - t * .8); /* spiral density waves */
+    vec3 q = rot * vec3(r * cos(th), p.z + .05 * sin(th * 3. - t * 1.7 + r * 3.) * (r - 1.), r * sin(th));
     /* point-lens equation: light from behind the hole bends around it */
     float E = 1.1 * max(-q.z, 0.), b = length(q.xy) + 1e-4, root = sqrt(b * b + 4. * E);
     vec2 dir = q.xy / b;
@@ -36,19 +38,89 @@ vec4 place(int k, vec4 a, mat3 rot, vec4 off) {
     c = clamp(c * 1.05 - .28 * q.x / 2.6 * step(.8, b), 0., 1.);  /* approaching side burns brighter */
     return vec4(q * off.w + off.xyz, c);
   }
-  if (k == 2 && c > 1.5) {
-    float f = fract(c + t * .11);
-    p += vec3(sin(f * 7. + t * .8 + p.x * 4.) * .22 * f + (s.x - .5) * .5 * f, f * mix(.8, 1.5, s.z), (s.y - .5) * .4 * f); c = .5;
+  if (k == 2) { /* chopsticks lift a knot of noodles out of the broth, then let go */
+    float lift = smoothstep(.1, .9, sin(t * .9)) * .62;
+    if (c > 1.5) {
+      float f = fract(c + t * .11), a = f * 9. + t * .7 + p.x * 4.;
+      p += vec3(cos(a) * .26 * f + (s.x - .5) * .4 * f, f * mix(.8, 1.4, s.z), sin(a) * .26 * f + (s.y - .5) * .3 * f); c = .5;
+    } else if (c > .9) {
+      p.xz = turn(t * .22 * (1.3 - length(p.xz))) * p.xz;
+      vec2 d = p.xz - vec2(.3, .18); float g = exp(-dot(d, d) * 9.);
+      p.y += lift * g + sin(length(p.xz) * 9. - t * 3.) * .025; p.xz -= d * g * lift * .9;
+    } else if (c < .1 && p.y > .3) p += vec3(.02, 1., -.02) * lift * .8;
+    else if (c < .1) p.y += sin(atan(p.z, p.x) * 8. + t * 1.6) * .05;
   }
-  if (k == 3) p.y += (p.y > -1.29 ? sin(p.x * 2.2 - t * 1.1) * .07 + uBass * .3 * sin(p.x * 9.) : 0.);
-  if (k == 4) {
-    vec3 g = floor(p / .66 + .5);
-    float w = smoothstep(-.2, .9, sin(t * .75 + dot(g, vec3(.35, .5, .2)))) * .52 + uBass * .3; p += g * w;
+  if (k == 3) { /* the chart rolls into a drum and back while a scan line lifts each candle */
+    float x = p.x, d = x - (fract(t * .16) * 7. - 3.5);
+    if (p.y > -1.29) { float h = exp(-d * d * 14.); p.y += sin(x * 2.2 - t * 1.1) * .07 + uBass * .3 * sin(x * 9.); p.z += h * .5; p.y += h * .16; }
+    else p.y += sin(x * 1.7 + p.z * 2. - t * 1.5) * .05;
+    float b = .04 + .5 * smoothstep(-.5, 1., sin(t * .42)), a = p.x * b;
+    p.x = sin(a) * (1. / b - p.z); p.z += (1. - cos(a)) * (1. / b - p.z);
   }
-  if (k == 5 && c < .25) c = pow(.5 + .5 * sin(p.x * 2.6 - t * 3.2 + p.y * .5), 14.);
-  if (k == 6) { float l = smoothstep(-.6, .8, sin(t * 1.3)); p.y += l * .5 - .25 - p.x * p.x * .035 * (1. + cos(t * 1.3)); }
-  if (k == 7) { float r = length(p.xz); p.y += sin(r * 6.5 - t * 3.) * exp(-r * .7) * (.34 + uBass * 1.4); }
-  if (k == 8) p.z += sin(p.x * 2. + t * 1.4) * .12;
+  if (k == 4) { /* quarter turns, layer by layer; four moves, then the same four undone */
+    float T = mod(t * .85, 9.);
+    for (int i = 0; i < 8; i++) {
+      float q = clamp((T - float(i)) * 1.25, 0., 1.); if (q <= 0.) break;
+      int m = i < 4 ? i : 7 - i; float side = m == 1 ? 0. : m == 2 ? -1. : 1.;
+      int ax = m == 0 ? 1 : m == 1 ? 0 : m == 2 ? 2 : 1;
+      if (abs(p[ax] - side * .66) < .34) {
+        mat2 r = turn((i < 4 ? 1.5708 : -1.5708) * q * q * (3. - 2. * q));
+        if (ax == 0) p.yz = r * p.yz; else if (ax == 1) p.xz = r * p.xz; else p.xy = r * p.xy;
+      }
+    }
+    p *= 1. + .07 * sin(t * 1.3) + uBass * .25;
+  }
+  if (k == 5) { /* the layers wring like a cable; signal runs forward, the gradient runs back */
+    p.yz = turn(sin(t * .5) * p.x * .55 + t * .12) * p.yz;
+    float fwd = pow(.5 + .5 * sin(p.x * 2.6 - t * 3.2), 16.), back = pow(.5 + .5 * sin(p.x * 3.4 + t * 2.1 + 1.), 26.);
+    c = c < .25 ? max(fwd, back * .5) : mix(.5, 1., fwd); p.yz *= 1. + fwd * .1;
+  }
+  if (k == 6) { /* a rep: dip, drive, and the bar whips as the plates spin */
+    float l = smoothstep(-.6, .8, sin(t * 1.3)), v = cos(t * 1.3);
+    if (abs(p.x) > .88) p.yz = turn(t * .9 * sign(p.x)) * p.yz;
+    p.y += l * .5 - .25 - p.x * p.x * (.04 * (1. + v) + .02 * sin(t * 9.) * exp(-4. * l));
+  }
+  if (k == 7) { /* three drifting sources interfere */
+    float h = 0.; for (int i = 0; i < 3; i++) { float a = t * .3 + float(i) * 2.094; vec2 o = vec2(cos(a), sin(a)) * .9; h += sin(length(p.xz - o) * 7. - t * 3.4); }
+    p.y += h * .15 * (1. + uBass * 3.) * exp(-length(p.xz) * .25); c = h > 1.7 ? 1. : c;
+  }
+  if (k == 8) { /* a full twist travels along the words like a turn in a ribbon */
+    float x0 = fract(t * .11) * 12. - 4.; p.yz = turn(6.28318 * smoothstep(.9, -.9, p.x - x0)) * p.yz; p.z += sin(p.x * 2. + t * 1.4) * .1;
+  }
+  if (k == 9) { /* towers rise and fall, and a lift of light climbs the floors */
+    vec2 g = floor(p.xz / .62 + 2.); float h = .42 + .58 * (.5 + .5 * sin(t * 1.1 + g.x * 1.4 - g.y * .9)) + uBass * .4;
+    float f = (p.y + 1.) * .45; c = abs(f - fract(t * .3 + dot(g, vec2(.37, .61)))) < .05 ? 1. - step(.75, c) : c; p.y = -1. + (p.y + 1.) * h;
+  }
+  if (k == 10) {
+    bool flock = s.w > .72 && s.w < .99; float n = floor(s.x * 9.), beat = flock ? t * 6.5 + n * 2. : t * 2.8;
+    float w = abs(p.x), a = (sin(beat - w * .7) * .5 + .12) * smoothstep(.1, .7, w);
+    p = vec3(sign(p.x) * cos(a) * w, p.y + sin(a) * w * .7 - sin(beat) * .1, p.z + sin(a) * w * .5);
+    if (flock) { float o = t * (.5 + n * .04) + n * .7; p = p * (.11 + .012 * n) + vec3(cos(o) * 1.9, sin(o * 1.7 + n) * 1., sin(o) * 1.5); }
+  }
+  if (k == 11 && s.w > .7 && s.w < .99) { /* sound leaves the head in rings */
+    float f = fract(floor(s.x * 4.) / 4. + t * .3), a = s.y * 6.28318, r = .6 + f * .9 + sin(a * 9. + t * 7.) * .05 * (1. - f);
+    p = vec3(cos(a) * r, .95 + sin(a) * r * .8, (s.z - .5) * .1); c = f < .5 ? .5 : 0.;
+  }
+  if (k == 12) { /* each strike jumps to a new path and throws branches */
+    float n = floor(t * 1.3), e = exp(-fract(t * 1.3) * 3.5) * step(.01, t), y = floor(p.y * 5.);
+    p.x += (fract(sin(y * 12.9 + floor(t * 16.) * 7.7) * 437.5) - .5) * .5 * e;
+    if (s.w > .7 && s.w < .99) {
+      float b = floor(s.x * 6.), l = s.y * (.25 + e), d = mod(b + n, 2.) * 2. - 1.;
+      p = vec3(.25 - b * .1 + d * l * 1., 1.4 - b * .5 - l * .5, (s.z - .5) * .08); p.y += (fract(sin(floor(l * 9.) * 3.7 + n + b) * 91.7) - .5) * .28; c = .5;
+    }
+  }
+  if (k == 13) { /* the cut: fast down, slow return; lagging points leave the arc hanging */
+    if (s.w > .88 && s.w < .99) { float f = fract(s.x + t * .07); p = vec3((s.y - .5) * 3.6 * sqrt(1. - (f * 2. - 1.) * (f * 2. - 1.)) + sin(t + s.z * 9.) * .2, (f - .5) * 3., (s.z - .5) * 1.6) + vec3(sin(t * 3. + s.x * 40.) * .05); c = .5; }
+    else { float u = mod(t, 3.6) - s.x * s.x * .3, a = .28 - .95 * smoothstep(.0, .22, u) + .95 * smoothstep(1.5, 2.9, u); p.x += 1.2; p.xy = turn(a) * p.xy; p.x -= 1.2; }
+  }
+  if (k == 14 && c > .9) { /* whatever is in the case comes out as a helix */
+    float f = fract(s.x + t * .16), a = f * 9. + floor(s.y * 3.) * 2.094 - t * .8, r = .15 + f * .8;
+    p = vec3(cos(a) * r * 1.25, -.5 + f * 2.1, sin(a) * r * .7) + (vec3(s.z, s.w, s.y) - .5) * .14;
+  }
+  if (k == 15 && p.y > -.96) { /* stride: every limb swings through its figure's centre line */
+    float i = clamp(floor(p.x + 2.), 0., 3.), m = i - 1.5, h = t * 3.4 + i * .5;
+    p.x = m + (p.x - m) * mix(1., cos(h), smoothstep(.02, .2, abs(p.x - m))); p.y += abs(sin(h)) * .07; p.z += sin(h) * (p.x - m) * .5;
+  }
   return vec4(rot * p * off.w + off.xyz, c);
 }
 vec3 swirl(vec3 p) {
@@ -58,7 +130,10 @@ void main() {
   vec4 A = place(uKA, aA, uRA, uOA), B = place(uKB, aB, uRB, uOB);
   float e = clamp(uMix * 1.5 - aSeed.x * .5, 0., 1.); e = e * e * (3. - 2. * e);
   vec4 T = mix(A, B, e);
-  T.xyz += swirl(T.xyz * .9 + aSeed.y) * e * (1. - e) * 2.2 * uCalm;
+  /* mid-change the cloud is a cyclone: it winds up, opens out, and unwinds into the next form */
+  float mid = e * (1. - e) * 4. * uCalm; vec2 eye = mix(uOA.xy, uOB.xy, e);
+  T.xy -= eye; T.xz = turn(mid * (2.2 + 2. * aSeed.y)) * T.xz; T.xy = turn(mid * .7 * sin(T.y * 1.6)) * T.xy; T.xyz *= 1. + mid * .28 * aSeed.z; T.xy += eye;
+  T.xyz += swirl(T.xyz * .9 + aSeed.y) * mid * .42;
   vec3 p = aPos.xyz, v = aVel.xyz;
   v += (T.xyz - p) * mix(34., 80., aSeed.y) * uDt;
   float persp = 6. / (6. - p.z);
@@ -77,7 +152,7 @@ precision lowp float; out vec4 o; void main() { o = vec4(0.); }`;
 const DRAW_V = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 aPos; layout(location=1) in vec4 aVel; layout(location=4) in vec4 aSeed;
-uniform vec2 uView; uniform vec4 uShift; uniform float uPx, uUnit, uSmear, uFloor, uDark, uThin;
+uniform vec2 uView; uniform vec4 uShift; uniform float uTime, uPx, uUnit, uSmear, uFloor, uDark, uThin;
 out float vTone; out float vFade; out vec3 vRun; out float vSize; out float vSoft;
 void main() {
   vec3 p = aPos.xyz;
@@ -96,6 +171,7 @@ void main() {
     float big = step(.994, aSeed.w), blur = abs(p.z - .35);
     s = uPx * (.55 + aSeed.z * .9 + big * 2.2) * 6. / z;
     float open = 1. + max(blur - .7, 0.) * .55; s *= open;
+    float beam = p.x * .8 + p.y * .6 - (fract(uTime * .14) * 9. - 4.5); s *= 1. + .9 * exp(-beam * beam * 7.); /* light passing over */
     vec2 run = (aVel.xy + p.xy * aVel.z / z) * 6. / z * uUnit * uSmear; len = min(length(run), s * 9.);
     if (len > .4) vRun = vec3(normalize(run), len * .5);
     vSoft = clamp((open - 1.) * .8 + big * .5, 0., 1.);
@@ -146,6 +222,12 @@ function rotation(rx, ry, rz) {
 }
 
 export const HALF_H = 6 * Math.tan((20 * Math.PI) / 180);
+
+/** Half width, half height and vertical centre of each form as posed, including its motion. */
+const SIZE = {
+  hole: [1.5, 1.75, 0], bowl: [1.8, 1.65, 0.6], candles: [2.15, 1.6, 0.05], cube: [1.75, 1.75, 0], net: [2.15, 1.5, 0], blocks: [1.9, 1.75, 0], barbell: [2.1, 1.2, 0],
+  katana: [1.95, 2.05, 0], briefcase: [1.95, 1.65, 0.35], ripple: [2.45, 1.75, 0], bat: [2.3, 1.35, 0], mic: [1.7, 1.95, 0.05], bolt: [1.4, 1.9, 0], crossing: [2.25, 1.35, -0.1], text: [2.15, 0.95, 0],
+};
 
 export class Field {
   constructor(canvas, { calm = false } = {}) {
@@ -249,10 +331,16 @@ export class Field {
   release() { this.ptr.x = this.ptr.y = 9; }
   burst(x, y) { const [wx, wy] = this.toWorld(x, y); this.shock = { x: wx, y: wy, age: 0 }; }
 
-  pose(o) {
+  /** With a box (css px: left, top, right, bottom) the form is fitted into it; otherwise the composed pose is used. */
+  pose(o, { form, box } = {}) {
     const wide = this.w > this.h * 1.05, asp = this.w / this.h, p = this.ptr;
-    const [x, y, s] = wide ? o.wide : o.tall;
-    const scale = s * (wide ? Math.min(1.1, asp / 1.6) : Math.min(1.25, asp / 0.5));
+    let [x, y, s] = wide ? o.wide : o.tall;
+    let scale = s * (wide ? Math.min(1.1, asp / 1.6) : Math.min(1.25, asp / 0.5));
+    if (box && SIZE[form]) {
+      const [hw, hh, cy] = SIZE[form], unit = (2 * HALF_H) / this.h, [l, t, r, b] = box;
+      scale = Math.max(0.2, Math.min(((r - l) / 2) * unit / hw, ((b - t) / 2) * unit / hh, 1.15));
+      x = (l + r) / this.w - 1; y = 1 - (t + b) / this.h - (cy * scale) / HALF_H;
+    }
     const sway = o.spin ? this.time * o.spin : Math.sin(this.time * 0.35) * (o.sway ?? 0.22);
     return { rot: rotation(o.rx + p.sy * 0.16 + this.spin.x, o.ry + sway + p.sx * 0.35 + this.spin.y, o.rz || 0), off: [x * HALF_H * asp, y * HALF_H, 0, scale], floor: o.floor === undefined ? null : y * HALF_H + o.floor * scale };
   }
@@ -285,7 +373,7 @@ export class Field {
     const cap = (v) => Math.max(-14, Math.min(14, v));
     this.shock.age += dt;
 
-    const [src, dst] = this.state, A = this.pose(a.pose), B = this.pose(b.pose), split = shift !== shiftB, rise = (mix < 0.5 ? shift : shiftB) * 2 * HALF_H;
+    const [src, dst] = this.state, A = this.pose(a.pose, a), B = this.pose(b.pose, b), split = shift !== shiftB, rise = (mix < 0.5 ? shift : shiftB) * 2 * HALF_H;
     const attr = (loc, buffer) => { gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0); };
     const sa = this.shape(a.form), sb = this.shape(b.form);
     attr(0, src.pos); attr(1, src.vel); attr(2, sa); attr(3, sb); attr(4, this.seed);
@@ -327,7 +415,7 @@ export class Field {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(draw.p); u = draw.u; seam(u);
     const density = Math.sqrt(130000 / this.count), px = (H / 900) * 2.05 * Math.min(1.6, density) * (this.w < this.h ? 0.8 : 1);
-    gl.uniform2f(u.uView, f / asp, f); gl.uniform1f(u.uPx, px); gl.uniform4f(u.uShift, shift * 2, shiftB * 2, mix, split ? 1 : 0);
+    gl.uniform2f(u.uView, f / asp, f); gl.uniform1f(u.uPx, px); gl.uniform1f(u.uTime, this.time); gl.uniform4f(u.uShift, shift * 2, shiftB * 2, mix, split ? 1 : 0);
     gl.uniform1f(u.uSmear, this.calm ? 0 : 0.018);
     gl.uniform1f(u.uThin, still || split ? 1 : 1 - 2.2 * mix * (1 - mix)); /* keep words readable while a form flies past */
     gl.uniform3fv(u.uCA, a.ink.ramp); gl.uniform3fv(u.uCB, b.ink.ramp);

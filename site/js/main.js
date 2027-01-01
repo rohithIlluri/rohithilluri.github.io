@@ -60,6 +60,14 @@ let vh = innerHeight, field = null;
 function measure() {
   vh = field?.canvas.clientHeight || innerHeight; /* the canvas keeps its height when a phone's toolbar slides away */
   for (const s of sections) { s.top = s.el.offsetTop; s.height = s.el.offsetHeight; s.hold = (s.stage || s.el).offsetHeight - s.panel.offsetHeight; const c = getComputedStyle(s.el); s.inkCss = c.getPropertyValue('--ink'); s.groundCss = c.getPropertyValue('--ground'); }
+  /* the words decide what room is left, and the form is fitted into that room */
+  const w = innerWidth, tall = w <= vh * 1.05, short = !tall && innerHeight < 560;
+  for (const s of sections) {
+    const words = $(':scope > :not(.sr)', s.panel).offsetTop, bar = 62;
+    s.box = tall ? [w * 0.03, bar, w * 0.97, Math.max(bar + 110, words - 8)]
+      : short && s.key === 'contact' ? [w * 0.46, bar - 8, w * 0.97, $('.line', s.panel).getBoundingClientRect().top - s.panel.getBoundingClientRect().top - 8]
+      : s.key !== 'hero' && s.key !== 'contact' ? [Math.min(w * 0.6, Math.max(w * (short ? 0.53 : 0.45), s.h2 ? s.h2.offsetLeft + s.h2.offsetWidth + 20 : 0)), bar, w * 0.97, innerHeight - 20] : null;
+  }
   boxes = glyphs.map((g) => { const r = g.getBoundingClientRect(); return r.left + r.width / 2; });
   boxes.y = glyphs[0].getBoundingClientRect().top + scrollY + glyphs[0].offsetHeight / 2;
 }
@@ -87,7 +95,7 @@ museButtons.forEach((b) => {
   b.addEventListener('click', choose);
 });
 
-const side = (s, form = s.world.form) => ({ form, pose: s.key === 'muses' ? MUSES[form] : s.world.pose, ink: s.world.ink, glow: s.world.glow, traced: s.world.traced });
+const side = (s, form = s.world.form) => ({ form, pose: s.key === 'muses' ? MUSES[form] : s.world.pose, ink: s.world.ink, glow: s.world.glow, traced: s.world.traced, box: s.box });
 const look = (s, form) => (s.key === 'muses' ? side(s, form) : side(s));
 /* screens the form has ridden up with its panel; exact, so form and page move as one */
 const ride = (s, y) => Math.max(0, y - s.top - s.hold) / vh;
